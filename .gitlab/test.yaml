@@ -1,0 +1,103 @@
+include:
+  - component: $CI_SERVER_FQDN/zitec/ci-cd/components/trivy/full-pipeline@2.1.4
+    inputs:
+      dt-project-path: 'StarterKits/StarterKit Symfony/StarterKit-Symfony-6.4'
+      images-to-scan-main:
+        - NAME: php-prod
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-php:prod-$CI_COMMIT_REF_SLUG
+        - NAME: nginx-prod
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-nginx:prod-$CI_COMMIT_REF_SLUG
+      images-to-scan-mr:
+        - NAME: php-prod
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-php:prod-$CI_COMMIT_REF_SLUG
+        - NAME: nginx-prod
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-nginx:prod-$CI_COMMIT_REF_SLUG
+        - NAME: php-dev
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-php:dev-$CI_COMMIT_REF_SLUG
+        - NAME: nginx-dev
+          IMAGE: $CI_REGISTRY_IMAGE/sandbox-nginx:dev-$CI_COMMIT_REF_SLUG
+      container-jobs-needs-mr: [build-image-nginx-dev, build-image-nginx-prod, build-image-php-dev, build-image-php-prod]
+      container-jobs-needs-main: [build-image-nginx-prod, build-image-php-prod]
+
+variables:
+  APP_DEBUG: true
+  APP_SECRET: $SECRET
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  DATABASE_HOST: mysql
+  DATABASE_REPLICA_HOST: mysql
+  DATABASE_PORT: 3306
+  DATABASE_USER: root
+  DATABASE_PASSWORD: root
+  DATABASE_NAME: symfony-starter-kit
+
+static_php_code_quality_tests:
+ stage: test
+ image:
+   name: registry.zitec.com/docker/php-for-docker:8.4-slim-1.4.12-dev
+ before_script:
+   - composer install
+ script:
+   - ./vendor/bin/phpstan
+   - ./vendor/bin/phpcs
+   - php bin/console lint:yaml translations config
+   - php bin/console lint:twig templates
+   - php bin/console lint:container
+ cache:
+   key:
+     files:
+       - composer.lock
+   paths:
+     - vendor/
+ only:
+   - merge_request
+   - master
+   - main
+
+#static_css_codequality_tests:
+#  stage: test
+#  image:
+#    name: pipelinecomponents/stylelint:latest
+#  script:
+#    - stylelint "**/*.css" --color --config="tests/static/.stylelintrc.json" --ip="/vendor/**/*.css"
+#  only:
+#    - merge_request
+#    - master
+#
+#.basic_tests:
+#    stage: test
+#    image:
+#        name: registry.zitec.com/docker/php-for-docker:8.4-slim-1.4.12-dev
+#    before_script:
+#        - composer install
+#    cache:
+#      key:
+#        files:
+#            - composer.lock
+#      paths:
+#        - vendor/
+#    only:
+#        - merge_request
+#    artifacts:
+#        when: always
+#        expire_in: 1 day
+#        paths:
+#          - tests/Reports/*.xml
+#        reports:
+#          junit: tests/Reports/*.xml
+#
+#functional_tests:
+#    extends: .basic_tests
+#    services:
+#       - name: mysql:8.1
+#         command: ["--default-authentication-plugin=mysql_native_password", "--lower_case_table_names=1"]
+#    script:
+#      - php bin/console doctrine:database:create --env=test --if-not-exists --no-debug
+#      - php bin/console doctrine:migrations:migrate --no-interaction --env=test --no-debug --allow-no-migration
+#      - php bin/console hautelook:fixtures:load --env=test --no-interaction --append
+#      - php ./bin/phpunit --testsuite functional --log-junit "tests/Reports/functional_tests.xml"
+#
+#unit_tests:
+#  extends: .basic_tests
+#  script:
+#    - php ./bin/phpunit --testsuite unit --log-junit "tests/Reports/functional_unit.xml"

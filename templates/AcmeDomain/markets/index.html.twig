@@ -1,0 +1,680 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Markets — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: path('markets'), children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Drivers',     href: path('drivers'),     children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{% set cereal_emoji = {
+    'Wheat':    '🌾',
+    'Barley':   '🌿',
+    'Corn':     '🌽',
+    'Canola':   '🌼',
+    'Soybeans': '🫘',
+    'Oats':     '🥣',
+} %}
+
+{% set markets = [
+    {
+        id: 'm1', name: 'Green Valley Mill',      icon: '🏭', distance_raw: 3.2,  time_raw: 8,
+        description: 'A local mill specializing in wheat and barley. Fair prices and quick unloading.',
+        travel_time: '8 min', distance: '3.2 km',
+        cereals: [
+            { cereal: 'Wheat',  price: 220, promo: null },
+            { cereal: 'Barley', price: 185, promo: null },
+            { cereal: 'Oats',   price: 195, promo: { multiplier: 1.3, ends_in: '2h 15m' } },
+        ],
+    },
+    {
+        id: 'm2', name: 'Riverside Granary',      icon: '🏗️', distance_raw: 7.8,  time_raw: 18,
+        description: 'Large-capacity granary by the river. Accepts a wide variety of grains at competitive rates.',
+        travel_time: '18 min', distance: '7.8 km',
+        cereals: [
+            { cereal: 'Wheat',  price: 245, promo: { multiplier: 1.2, ends_in: '45m' } },
+            { cereal: 'Barley', price: 178, promo: null },
+            { cereal: 'Corn',   price: 210, promo: null },
+            { cereal: 'Canola', price: 310, promo: null },
+        ],
+    },
+    {
+        id: 'm3', name: 'Hilltop Co-op',          icon: '🤝', distance_raw: 12.4, time_raw: 25,
+        description: 'Farmer-owned cooperative offering premium prices for organic and specialty crops.',
+        travel_time: '25 min', distance: '12.4 km',
+        cereals: [
+            { cereal: 'Wheat',    price: 260, promo: null },
+            { cereal: 'Soybeans', price: 340, promo: { multiplier: 1.5, ends_in: '5h 30m' } },
+            { cereal: 'Canola',   price: 325, promo: null },
+        ],
+    },
+    {
+        id: 'm4', name: 'Port Harbour Exchange',  icon: '⚓', distance_raw: 24.1, time_raw: 42,
+        description: 'Export terminal at the harbour. Best prices available but longest travel time.',
+        travel_time: '42 min', distance: '24.1 km',
+        cereals: [
+            { cereal: 'Wheat',    price: 290, promo: null },
+            { cereal: 'Barley',   price: 225, promo: null },
+            { cereal: 'Corn',     price: 255, promo: null },
+            { cereal: 'Soybeans', price: 365, promo: null },
+            { cereal: 'Canola',   price: 350, promo: null },
+            { cereal: 'Oats',     price: 230, promo: null },
+        ],
+    },
+    {
+        id: 'm5', name: 'Sunflower Depot',        icon: '🌻', distance_raw: 5.6,  time_raw: 14,
+        description: 'Small depot focused on specialty crops. Limited capacity but pays well.',
+        travel_time: '14 min', distance: '5.6 km',
+        cereals: [
+            { cereal: 'Canola',   price: 335, promo: { multiplier: 1.4, ends_in: '1h 10m' } },
+            { cereal: 'Soybeans', price: 320, promo: null },
+        ],
+    },
+    {
+        id: 'm6', name: 'Old Town Bakery Supply', icon: '🍞', distance_raw: 9.3,  time_raw: 22,
+        description: 'Artisan bakery supplier. Only accepts wheat and oats but at top-tier prices.',
+        travel_time: '22 min', distance: '9.3 km',
+        cereals: [
+            { cereal: 'Wheat', price: 275, promo: null },
+            { cereal: 'Oats',  price: 240, promo: null },
+        ],
+    },
+] %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Navbar ── #}
+    <header class="sticky top-0 z-30 border-b" style="background:hsl(var(--green-deep));border-color:hsl(var(--green-mid)/0.3);">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            {# Logo #}
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            {# Desktop nav #}
+            <nav class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Market' ? 'font-bold' : '' }}"
+                                style="color:hsl(var(--cream) {{ item.label == 'Market' ? '' : '/ 0.85' }});">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Market' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Market' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-3">
+                {# Balance #}
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                {# Mobile nav toggle #}
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+                {# User menu #}
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream)/0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream)/0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b" style="background:hsl(var(--green-deep));border-color:hsl(var(--green-mid)/0.3);">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream)/0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream)/0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream)/0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Markets</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">Sell your crops at different markets. Prices and travel times vary — plan wisely!</p>
+            </div>
+        </div>
+
+        {# ── Filter & sort toolbar ── #}
+        <div class="rounded-2xl p-4 flex flex-col gap-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+            {# Row 1 — crop filters #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Filter by crop</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-crop="all" onclick="setCropFilter('all')"
+                            class="crop-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                        All
+                    </button>
+                    {% for crop, emoji in cereal_emoji %}
+                    <button data-crop="{{ crop }}" onclick="setCropFilter('{{ crop }}')"
+                            class="crop-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span>{{ emoji }}</span> {{ crop }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# Divider #}
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Row 2 — sort #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Sort by</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-sort="default" onclick="setSort('default')"
+                            class="sort-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                        Default
+                    </button>
+                    <button data-sort="distance" onclick="setSort('distance')"
+                            class="sort-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        Nearest first
+                    </button>
+                    <button data-sort="time" onclick="setSort('time')"
+                            class="sort-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Fastest first
+                    </button>
+                </div>
+            </div>
+
+            {# Divider #}
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Row 3 — promo toggle #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Special offers</span>
+                <div>
+                    <button id="promo-toggle-btn" onclick="togglePromo()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        🔥 Promos only
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {# No results message #}
+        <div id="no-results" class="hidden text-center py-16 space-y-2">
+            <p class="text-4xl">🌾</p>
+            <p class="text-lg font-bold" style="color:hsl(var(--foreground));">No markets found</p>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">Try a different crop filter or disable "Promos only".</p>
+        </div>
+
+        {# Market cards grid #}
+        <div id="markets-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for m in markets %}
+            {% set has_promo = false %}
+            {% for c in m.cereals %}{% if c.promo %}{% set has_promo = true %}{% endif %}{% endfor %}
+            {% set cereal_list = [] %}
+            {% for c in m.cereals %}{% set cereal_list = cereal_list|merge([c.cereal]) %}{% endfor %}
+
+            <div class="market-card rounded-2xl overflow-hidden flex flex-col transition-shadow hover:shadow-xl"
+                 data-cereals="{{ cereal_list|join(',') }}"
+                 data-distance="{{ m.distance_raw }}"
+                 data-time="{{ m.time_raw }}"
+                 data-has-promo="{{ has_promo ? '1' : '0' }}"
+                 data-order="{{ loop.index0 }}"
+                 style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:0 2px 8px hsl(var(--green-deep)/0.08);">
+
+                {# Icon header #}
+                <div class="relative flex items-center justify-center py-8"
+                     style="background:linear-gradient(135deg,hsl(var(--green-deep)) 0%,hsl(var(--green-mid)) 100%);">
+                    <span class="text-5xl select-none">{{ m.icon }}</span>
+                    {% if has_promo %}
+                    <div class="absolute top-3 right-3">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold animate-pulse"
+                              style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">
+                            🔥 Promo
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {# Card body #}
+                <div class="p-5 flex flex-col flex-1 gap-4">
+
+                    {# Name & description #}
+                    <div>
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ m.name }}</h2>
+                        <p class="text-xs mt-1 leading-relaxed" style="color:hsl(var(--muted-foreground));">{{ m.description }}</p>
+                    </div>
+
+                    {# Travel info #}
+                    <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-1.5 text-sm">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--brown-light));"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span class="font-bold" style="color:hsl(var(--foreground));">{{ m.travel_time }}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-sm">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span style="color:hsl(var(--muted-foreground));">{{ m.distance }}</span>
+                        </div>
+                    </div>
+
+                    {# Cereal prices #}
+                    <div class="flex-1">
+                        <p class="text-[10px] font-bold uppercase tracking-widest mb-2" style="color:hsl(var(--muted-foreground));">Accepted Cereals</p>
+                        <div class="space-y-1.5">
+                            {% for c in m.cereals %}
+                            <div class="flex items-center justify-between rounded-lg px-3 py-2"
+                                 style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                                {# Cereal name #}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-base">{{ cereal_emoji[c.cereal] ?? '🌿' }}</span>
+                                    <span class="text-sm font-medium" style="color:hsl(var(--foreground));">{{ c.cereal }}</span>
+                                </div>
+                                {# Price #}
+                                <div class="flex items-center gap-2">
+                                    {% if c.promo %}
+                                    <span class="text-xs line-through" style="color:hsl(var(--muted-foreground));">${{ c.price }}</span>
+                                    <span class="text-sm font-black" style="color:hsl(var(--gold));">${{ (c.price * c.promo.multiplier)|round }}</span>
+                                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                                          style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold)/0.3);">
+                                        ✨ {{ c.promo.ends_in }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-sm font-bold" style="color:hsl(var(--foreground));">${{ c.price }}</span>
+                                    {% endif %}
+                                    <span class="text-xs" style="color:hsl(var(--muted-foreground));"> /t</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {# Sell button #}
+                    <button onclick="openSellModal('{{ m.name|e('html_attr') }}', '{{ m.id }}')"
+                            class="mt-auto w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-sm font-bold transition-colors hover:opacity-90"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        Sell Here
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+{% set active_contracts = [
+    { id: 'C-001', tool: 'John Deere 8R 410',      image: 'images/tractor.webp', driver: 'Erik Svensson',   driver_initials: 'ES', attachment: '4-Bottom Plow',       action: 'Plowing',           field: 'North Ridge',     progress: 68 },
+    { id: 'C-002', tool: 'Claas Lexion 770',        image: null,                  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Vario 1230 Header',   action: 'Harvesting Wheat',  field: 'Sunrise Meadow',  progress: 45 },
+    { id: 'C-005', tool: 'New Holland T7.315',      image: 'images/tractor.webp', driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   action: 'Ploughing',         field: 'Sandy Flats',     progress: 20 },
+    { id: 'C-006', tool: 'Claas Xerion 5000',       image: 'images/tractor.webp', driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Horsch Joker 12 RT',  action: 'Stubble Tillage',   field: 'Golden Plains',   progress: 55 },
+    { id: 'C-010', tool: 'Case IH Axial-Flow 9250', image: null,                  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  action: 'Harvesting Corn',   field: 'Amber Fields',    progress: 12 },
+    { id: 'C-011', tool: 'Krone BigBaler 1290',     image: null,                  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  action: 'Baling Straw',      field: 'Sunrise Meadow',  progress: 8  },
+    { id: 'C-015', tool: 'Krampe Bandit 980',       image: null,                  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  action: 'Grain Transport',   field: 'Golden Plains',   progress: 5  },
+    { id: 'C-017', tool: 'Fendt 942 Vario',         image: 'images/tractor.webp', driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   action: 'Deep Ploughing',    field: 'Blacksoil Basin', progress: 33 },
+    { id: 'C-019', tool: 'Claas Lexion 8900',       image: null,                  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Vario 1230 Header',   action: 'Harvesting Soy',    field: 'River Bend East', progress: 3  },
+] %}
+
+{# ═══════════════════════════════════════════════
+   MODAL — Sell Here
+   ═══════════════════════════════════════════════ #}
+<div id="modal-sell" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));max-height:90vh;">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4 shrink-0"
+             style="background:hsl(var(--green-deep));border-bottom:1px solid hsl(var(--green-mid)/0.3);">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">
+                    Sell at <span id="sell-modal-market-name">Market</span>
+                </h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Pick a contract to send to this market</p>
+            </div>
+            <button onclick="closeSellModal()"
+                    class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Search #}
+        <div class="px-6 pt-4 shrink-0">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="sell-contract-search"
+                       placeholder="Search by driver, tool or field…"
+                       oninput="filterContracts(this.value)"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+        </div>
+
+        {# Contract list #}
+        <ul id="sell-contract-list" class="px-6 py-3 space-y-2 overflow-y-auto flex-1">
+            {% for c in active_contracts %}
+            <li data-filter-name="{{ c.driver|lower }} {{ c.tool|lower }} {{ c.field|lower }} {{ c.action|lower }}">
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer group transition-all"
+                       style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                       onmouseover="this.style.borderColor='hsl(var(--green-mid))';this.style.background='hsl(var(--green-mid)/0.06)'"
+                       onmouseout="this.style.borderColor='hsl(var(--border))';this.style.background='hsl(var(--muted))'">
+                    <input type="radio" name="sell-contract" value="{{ c.id }}" class="accent-green-700 shrink-0 mt-0.5">
+
+                    {# Tool thumb #}
+                    <div class="h-12 w-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
+                         style="background:linear-gradient(135deg,hsl(var(--green-deep)) 0%,hsl(var(--green-mid)) 100%);">
+                        {% if c.image %}
+                        <img src="{{ asset(c.image) }}" alt="{{ c.tool }}" class="w-full h-full object-contain p-1.5">
+                        {% else %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--cream))" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        {% endif %}
+                    </div>
+
+                    {# Main info #}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm font-black truncate" style="color:hsl(var(--foreground));">{{ c.tool }}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                                  style="background:hsl(var(--green-mid)/0.12);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.25);">{{ c.id }}</span>
+                        </div>
+                        <div class="flex items-center gap-3 mt-1 flex-wrap">
+                            {# Driver #}
+                            <span class="inline-flex items-center gap-1.5 text-xs" style="color:hsl(var(--muted-foreground));">
+                                <span class="h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-black shrink-0"
+                                      style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ c.driver_initials }}</span>
+                                {{ c.driver }}
+                            </span>
+                            {# Attachment #}
+                            {% if c.attachment %}
+                            <span class="inline-flex items-center gap-1 text-xs" style="color:hsl(var(--muted-foreground));">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                {{ c.attachment }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        {# Field + action + progress #}
+                        <div class="flex items-center gap-2 mt-2">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));shrink:0;"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span class="text-xs truncate" style="color:hsl(var(--muted-foreground));">{{ c.field }} · {{ c.action }}</span>
+                            <span class="ml-auto text-xs font-bold shrink-0" style="color:hsl(var(--green-mid));">{{ c.progress }}%</span>
+                        </div>
+                        <div class="mt-1 h-1.5 rounded-full overflow-hidden" style="background:hsl(var(--border));">
+                            <div class="h-full rounded-full" style="width:{{ c.progress }}%;background:hsl(var(--green-mid));"></div>
+                        </div>
+                    </div>
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {# Footer #}
+        <div class="px-6 py-4 shrink-0 flex flex-col gap-3" style="border-top:1px solid hsl(var(--border));">
+            {# Summary strip — shows once a contract is selected #}
+            <div id="sell-summary" class="hidden rounded-xl px-4 py-3 flex items-center gap-3"
+                 style="background:hsl(var(--green-mid)/0.08);border:1px solid hsl(var(--green-mid)/0.2);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));shrink:0;"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <p class="text-xs font-semibold flex-1" style="color:hsl(var(--foreground));">
+                    <span id="sell-summary-text">Selected contract will be dispatched to <strong id="sell-summary-market"></strong></span>
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeSellModal()"
+                        class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                        style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                    Cancel
+                </button>
+                <button id="sell-confirm-btn"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold opacity-40 cursor-not-allowed"
+                        style="background:hsl(var(--green-mid));color:hsl(var(--cream));" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    Send to Market
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── Filter & sort state ──
+var activeCrop  = 'all';
+var activeSort  = 'default';
+var promoOnly   = false;
+
+function togglePromo() {
+    promoOnly = !promoOnly;
+    var btn = document.getElementById('promo-toggle-btn');
+    btn.style.background = promoOnly ? 'hsl(var(--gold))'           : 'hsl(var(--muted))';
+    btn.style.color      = promoOnly ? 'hsl(var(--brown-dark))'     : 'hsl(var(--foreground))';
+    btn.style.border     = promoOnly ? 'none'                        : '1px solid hsl(var(--border))';
+    applyFilters();
+}
+
+function setCropFilter(crop) {
+    activeCrop = crop;
+    document.querySelectorAll('.crop-filter-btn').forEach(function (btn) {
+        var isActive = btn.dataset.crop === crop;
+        btn.style.background = isActive ? 'hsl(var(--green-mid))' : 'hsl(var(--muted))';
+        btn.style.color      = isActive ? 'hsl(var(--cream))'     : 'hsl(var(--foreground))';
+        btn.style.border     = isActive ? 'none' : '1px solid hsl(var(--border))';
+    });
+    applyFilters();
+}
+
+function setSort(sort) {
+    activeSort = sort;
+    document.querySelectorAll('.sort-btn').forEach(function (btn) {
+        var isActive = btn.dataset.sort === sort;
+        btn.style.background = isActive ? 'hsl(var(--green-mid))' : 'hsl(var(--muted))';
+        btn.style.color      = isActive ? 'hsl(var(--cream))'     : 'hsl(var(--foreground))';
+        btn.style.border     = isActive ? 'none' : '1px solid hsl(var(--border))';
+    });
+    applyFilters();
+}
+
+function applyFilters() {
+    var grid  = document.getElementById('markets-grid');
+    var cards = Array.from(grid.querySelectorAll('.market-card'));
+
+    var visible = cards.filter(function (card) {
+        var cereals  = card.dataset.cereals.split(',');
+        var hasPromo = card.dataset.hasPromo === '1';
+        var cropOk   = activeCrop === 'all' || cereals.indexOf(activeCrop) !== -1;
+        var promoOk  = !promoOnly || hasPromo;
+        card.style.display = (cropOk && promoOk) ? '' : 'none';
+        return cropOk && promoOk;
+    });
+
+    visible.sort(function (a, b) {
+        if (activeSort === 'distance') return parseFloat(a.dataset.distance) - parseFloat(b.dataset.distance);
+        if (activeSort === 'time')     return parseFloat(a.dataset.time)     - parseFloat(b.dataset.time);
+        return parseInt(a.dataset.order) - parseInt(b.dataset.order);
+    });
+
+    visible.forEach(function (card) { grid.appendChild(card); });
+
+    document.getElementById('no-results').classList.toggle('hidden', visible.length > 0);
+    document.getElementById('market-count').textContent =
+        visible.length + ' market' + (visible.length !== 1 ? 's' : '');
+}
+
+(function () {
+    // ── Mobile nav ──
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    // ── User menu ──
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    // ── Desktop dropdowns ──
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+
+    // ── Sell modal ──
+    window.openSellModal = function (marketName, marketId) {
+        document.getElementById('sell-modal-market-name').textContent = marketName;
+        document.getElementById('sell-summary-market').textContent = marketName;
+        document.getElementById('sell-contract-search').value = '';
+        filterContracts('');
+        // reset radio + confirm button
+        document.querySelectorAll('input[name="sell-contract"]').forEach(function (r) { r.checked = false; });
+        setSellConfirm(false);
+        var modal = document.getElementById('modal-sell');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        modal.addEventListener('click', function backdropClose(e) {
+            if (e.target === modal) { closeSellModal(); modal.removeEventListener('click', backdropClose); }
+        });
+    };
+
+    window.closeSellModal = function () {
+        document.getElementById('modal-sell').classList.add('hidden');
+        document.body.style.overflow = '';
+    };
+
+    window.filterContracts = function (q) {
+        q = q.toLowerCase();
+        document.querySelectorAll('#sell-contract-list li[data-filter-name]').forEach(function (li) {
+            li.style.display = li.dataset.filterName.includes(q) ? '' : 'none';
+        });
+    };
+
+    function setSellConfirm(enabled) {
+        var btn     = document.getElementById('sell-confirm-btn');
+        var summary = document.getElementById('sell-summary');
+        btn.disabled = !enabled;
+        btn.style.opacity = enabled ? '1' : '0.4';
+        btn.style.cursor  = enabled ? 'pointer' : 'not-allowed';
+        summary.classList.toggle('hidden', !enabled);
+    }
+
+    // Enable confirm when a contract radio is selected
+    document.querySelectorAll('input[name="sell-contract"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            setSellConfirm(true);
+        });
+    });
+})();
+</script>
+
+{% endblock %}
+

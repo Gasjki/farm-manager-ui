@@ -1,0 +1,82 @@
+version: 1
+name: Symfony 6.4 Starter Kit
+
+require:
+  - type: docker.version
+    version: ^25||^26||^27||^28
+  - type: docker.registry
+    registry: registry.zitec.com
+
+install:
+  - type: template.prompt
+    src: automation/local/.env.dist
+    dest: automation/local/.env
+    params:
+      - type: input
+        name: COMPOSE_PROJECT_NAME
+        question: "Project name (only lowercase a-z, 0-9, - and _)"
+        default: symfony-starter-kit
+      - type: input
+        name: APP_HOSTNAME
+        question: "Application hostname (e.g. symfony-starter-kit-local.zitec.dev)"
+        default: symfony-starter-kit-local.zitec.dev
+      - type: input
+        name: DATABASE_NAME
+        question: "Database name"
+        default: symfony-starter-kit
+      - type: input
+        name: DATABASE_HOST
+        question: "Database host"
+        default: mysql
+      - type: input
+        name: DATABASE_REPLICA_HOST
+        question: "Database replica host (usually is the same as the main host, e.g. mysql)"
+        default: mysql
+      - type: input
+        name: DATABASE_USER
+        question: "Database user"
+        default: root
+      - type: input
+        name: DATABASE_PASSWORD
+        question: "MySQL root password"
+        default: Wr692Pjh2J
+      - type: input
+        name: DATABASE_PORT
+        question: "Database local port (e.g.: 3306)"
+        default: '3306'
+  - type: shell.exec
+    command: |-
+      echo "✔️ The project has been installed."
+      echo "👉 In order to start and initialize the project, please run ⌨️ 'genie run up' and then ⌨️ 'genie run init'."
+      echo "👉 The init step only needs to be executed once, ⌨️ 'genie run up' is enough for subsequence project starts."
+
+hosts:
+  symfony-starter-kit-local.zitec.dev: 127.0.0.1
+  redisui-symfony-starter-kit-local.zitec.dev: 127.0.0.1
+
+scripts:
+  up: cd ./automation/local && docker-compose up -d
+  restart: cd ./automation/local && docker-compose restart
+  down: cd ./automation/local && docker-compose down
+  delete: cd ./automation/local && docker-compose down -v --rmi all
+  init: cd ./automation/local && docker-compose exec php make -f ./automation/local/Makefile
+  logs: cd ./automation/local && docker-compose logs php
+  logs-tail: cd ./automation/local && docker-compose logs -f php
+  phpstan: cd ./automation/local && docker-compose exec php php ./vendor/bin/phpstan
+  phpunit: cd ./automation/local && docker-compose exec php php ./bin/phpunit
+  phpcs-check: cd ./automation/local && docker-compose exec php php ./vendor/bin/phpcs -p
+  phpcs-fix: cd ./automation/local && docker-compose exec php php ./vendor/bin/phpcbf -p
+  php-audit: cd ./automation/local && docker-compose exec php composer audit
+  doctrine-audit: cd ./automation/local && docker-compose exec php php bin/console doctrine:schema:validate
+  php-console: cd ./automation/local && docker-compose exec php ash
+  yarn-dev: cd ./automation/local && docker-compose exec php yarn dev
+  yarn-watch: cd ./automation/local && docker-compose exec php yarn dev --watch
+  fixtures: |
+    cd ./automation/local && 
+    docker-compose exec php php bin/console doctrine:database:drop --env=test --force --if-exists --no-debug &&
+    docker-compose exec php php bin/console doctrine:database:create --env=test --if-not-exists --no-debug &&
+    docker-compose exec php php bin/console doctrine:migrations:migrate --no-interaction --env=test --no-debug --allow-no-migration &&
+    docker-compose exec php php bin/console hautelook:fixtures:load --env=test --no-interaction --append
+  tests-unit: cd ./automation/local && docker-compose exec php php ./bin/phpunit --testsuite=unit
+  tests-functional: cd ./automation/local && docker-compose exec php php ./bin/phpunit --testsuite=functional
+

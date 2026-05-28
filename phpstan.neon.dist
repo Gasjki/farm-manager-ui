@@ -1,0 +1,37 @@
+includes:
+	- vendor/ergebnis/phpstan-rules/rules.neon
+
+parameters:
+    level: 6
+    treatPhpDocTypesAsCertain: false
+    excludePaths:
+        - src/Kernel.php
+        - tests/bootstrap.php
+        - config/preload.php
+        - config/bundles.php
+    paths:
+        - src/
+        - tests/
+    ergebnis:
+        final:
+            enabled: false
+        noExtends:
+            enabled: false
+        noNullableReturnTypeDeclaration:
+            enabled: false
+        noParameterWithNullableTypeDeclaration:
+            enabled: false
+        noParameterWithNullDefaultValue:
+            enabled: false
+        noCompact:
+            enabled: false
+        noIsset:
+            enabled: false
+        finalInAbstractClass:
+            enabled: false
+        noConstructorParameterWithDefaultValue:
+            enabled: false
+        privateInFinalClass:
+            enabled: false
+        noSwitch:
+            enabled: false

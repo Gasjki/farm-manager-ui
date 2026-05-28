@@ -1,0 +1,710 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fields — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'), children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{# ── All 24 fields ── #}
+{% set all_fields = [
+    { id: 1,  name: 'Sunrise Meadow',      slug: 'sunrise-meadow',      ha: 18.4, soil: 'Loam',        terrain: 'Flat',          icon: '🌅', price:  92000, gems: null, owned: true,  perks: [{ label: '+15% Wheat yield', icon: '🌾' },{ label: 'River access for irrigation', icon: '💧' }], drawbacks: [], badge: 'Owned', badge_color: 'green', crops: ['Wheat', 'Barley'], region: 'North Ridge' },
+    { id: 2,  name: 'North Ridge',         slug: 'north-ridge',         ha: 24.1, soil: 'Clay Loam',   terrain: 'Gentle slope',  icon: '⛰️', price: 134000, gems: null, owned: true,  perks: [{ label: '+10% Barley yield', icon: '🌿' },{ label: 'Wind protection from treeline', icon: '🌲' }], drawbacks: [{ label: 'Slope slows machinery by 8%', icon: '⚠️' }], badge: 'Owned', badge_color: 'green', crops: ['Barley', 'Canola'], region: 'North Ridge' },
+    { id: 3,  name: 'Hilltop Plateau',     slug: 'hilltop-plateau',     ha: 31.7, soil: 'Sandy Loam',  terrain: 'Elevated',      icon: '🏔️', price: 188000, gems: 90,   owned: false, perks: [{ label: '+20% Canola yield', icon: '🌼' },{ label: 'Panoramic — unlocks Aerial View', icon: '🛸' }], drawbacks: [{ label: 'High wind — crop loss risk 12%', icon: '🌬️' },{ label: 'No water source nearby', icon: '🚱' }], badge: 'Premium', badge_color: 'gold', crops: ['Canola', 'Sunflower'], region: 'Highland' },
+    { id: 4,  name: 'River Bend East',     slug: 'river-bend-east',     ha: 14.8, soil: 'Silt',        terrain: 'Flat',          icon: '🏞️', price:  78000, gems: null, owned: false, perks: [{ label: 'Free irrigation — saves $800/season', icon: '💧' },{ label: '+12% Corn yield', icon: '🌽' }], drawbacks: [{ label: 'Flood risk in spring — 10% damage', icon: '🌊' }], badge: null, badge_color: null, crops: ['Corn', 'Soy'], region: 'River Valley' },
+    { id: 5,  name: 'Blacksoil Basin',     slug: 'blacksoil-basin',     ha: 42.0, soil: 'Black Soil',  terrain: 'Flat',          icon: '🟫', price: 265000, gems: 150,  owned: false, perks: [{ label: '+25% yield on all crops', icon: '📈' },{ label: 'Highest soil fertility rating', icon: '🏆' },{ label: 'Unlocks Crop Rotation bonus', icon: '🔄' }], drawbacks: [{ label: 'Attracts pests — +15% pest events', icon: '🐛' }], badge: 'Best Value', badge_color: 'green', crops: ['Wheat', 'Corn', 'Soy'], region: 'Basin' },
+    { id: 6,  name: 'Old Oak Pasture',     slug: 'old-oak-pasture',     ha: 9.2,  soil: 'Loam',        terrain: 'Undulating',    icon: '🌳', price:  44000, gems: null, owned: true,  perks: [{ label: 'Livestock bonus +10%', icon: '🐄' }], drawbacks: [{ label: 'Undulating terrain — slow work rate', icon: '⚠️' }], badge: 'Owned', badge_color: 'green', crops: ['Grass', 'Clover'], region: 'West Pasture' },
+    { id: 7,  name: 'Sandy Flats',         slug: 'sandy-flats',         ha: 19.5, soil: 'Sandy',       terrain: 'Flat',          icon: '🏜️', price:  61000, gems: null, owned: false, perks: [{ label: 'Fast drying — harvest 1 day earlier', icon: '☀️' }], drawbacks: [{ label: '-18% yield due to poor retention', icon: '📉' },{ label: 'Requires extra fertiliser', icon: '🧪' }], badge: null, badge_color: null, crops: ['Sunflower', 'Barley'], region: 'South Flats' },
+    { id: 8,  name: 'Misty Hollow',        slug: 'misty-hollow',        ha: 27.3, soil: 'Peat',        terrain: 'Low-lying',     icon: '🌫️', price: 112000, gems: null, owned: false, perks: [{ label: '+18% Potato yield', icon: '🥔' },{ label: 'Natural humidity — saves irrigation', icon: '💦' }], drawbacks: [{ label: 'Fog reduces workday by 1 hour', icon: '😶‍🌫️' },{ label: 'Heavy machinery sinks risk', icon: '🚜' }], badge: null, badge_color: null, crops: ['Potato', 'Beet'], region: 'Hollow' },
+    { id: 9,  name: 'Golden Plains',       slug: 'golden-plains',       ha: 55.0, soil: 'Clay',        terrain: 'Flat',          icon: '🌾', price: 310000, gems: 200,  owned: false, perks: [{ label: 'Largest field — max contract bonus', icon: '📋' },{ label: '+10% all grain yields', icon: '🌾' }], drawbacks: [{ label: 'Clay compacts — drainage cost/season', icon: '🪣' }], badge: 'Limited', badge_color: 'gold', crops: ['Wheat', 'Corn', 'Barley'], region: 'Plains' },
+    { id: 10, name: 'Copper Creek',        slug: 'copper-creek',        ha: 16.0, soil: 'Loam',        terrain: 'Flat',          icon: '🏔️', price:  85000, gems: null, owned: false, perks: [{ label: 'Creek border — free water access', icon: '💧' },{ label: 'Scenic bonus — +5% farm XP', icon: '⭐' }], drawbacks: [], badge: null, badge_color: null, crops: ['Wheat', 'Soy'], region: 'Creek Valley' },
+    { id: 11, name: 'Frosty Acres',        slug: 'frosty-acres',        ha: 22.8, soil: 'Loam',        terrain: 'Flat',          icon: '❄️', price:  97000, gems: null, owned: false, perks: [{ label: '+20% Winter Wheat yield', icon: '🌾' },{ label: 'Cold kills pests — no pest events', icon: '🦟' }], drawbacks: [{ label: 'Short growing season — 1 fewer cycle', icon: '📅' }], badge: null, badge_color: null, crops: ['Winter Wheat', 'Rye'], region: 'North' },
+    { id: 12, name: 'Sunflower Strip',     slug: 'sunflower-strip',     ha: 11.5, soil: 'Sandy Loam',  terrain: 'Flat',          icon: '🌻', price:  55000, gems: null, owned: false, perks: [{ label: '+30% Sunflower yield', icon: '🌻' },{ label: 'Attracts pollinators — boosts nearby fields', icon: '🐝' }], drawbacks: [], badge: null, badge_color: null, crops: ['Sunflower'], region: 'South Flats' },
+    { id: 13, name: 'Ironwood Forest Edge',slug: 'ironwood-forest-edge',ha: 33.4, soil: 'Clay Loam',   terrain: 'Gentle slope',  icon: '🌲', price: 156000, gems: null, owned: false, perks: [{ label: 'Timber bonus — side income', icon: '🪵' },{ label: 'Wind shield — no wind crop loss', icon: '🌬️' }], drawbacks: [{ label: 'Root intrusion — 5% lower yield', icon: '🌿' },{ label: 'Machinery damage risk near treeline', icon: '⚠️' }], badge: null, badge_color: null, crops: ['Rye', 'Barley'], region: 'Forest Edge' },
+    { id: 14, name: 'Valley Green',        slug: 'valley-green',        ha: 20.2, soil: 'Alluvial',    terrain: 'Flat',          icon: '🏔️', price: 108000, gems: null, owned: false, perks: [{ label: 'Alluvial soil — +14% general yield', icon: '📈' },{ label: 'Natural drainage — no drainage cost', icon: '🏞️' }], drawbacks: [], badge: 'Popular', badge_color: 'green', crops: ['Corn', 'Wheat'], region: 'Valley' },
+    { id: 15, name: 'Dusty Mesa',          slug: 'dusty-mesa',          ha: 38.9, soil: 'Dry Clay',    terrain: 'Elevated',      icon: '🪨', price: 142000, gems: null, owned: false, perks: [{ label: 'Large area — high contract payout', icon: '📋' }], drawbacks: [{ label: '-20% yield — very dry soil', icon: '📉' },{ label: 'Irrigation mandatory — extra cost', icon: '💸' },{ label: 'Dust storms — 8% machinery wear', icon: '🌪️' }], badge: null, badge_color: null, crops: ['Sorghum', 'Sunflower'], region: 'Mesa' },
+    { id: 16, name: 'Boggy Bottom',        slug: 'boggy-bottom',        ha: 12.3, soil: 'Peat',        terrain: 'Low-lying',     icon: '🌿', price:  38000, gems: null, owned: false, perks: [{ label: '+22% Beet yield', icon: '🫚' },{ label: 'Cheap land — low entry cost', icon: '💰' }], drawbacks: [{ label: 'Waterlogged — tractor stuck risk 15%', icon: '🚜' },{ label: 'Drainage required each season', icon: '🪣' }], badge: null, badge_color: null, crops: ['Beet', 'Potato'], region: 'Hollow' },
+    { id: 17, name: 'Amber Fields',        slug: 'amber-fields',        ha: 29.7, soil: 'Loam',        terrain: 'Flat',          icon: '🟡', price: 161000, gems: null, owned: false, perks: [{ label: '+12% Corn yield', icon: '🌽' },{ label: 'Road access — fast delivery', icon: '🚛' }], drawbacks: [], badge: null, badge_color: null, crops: ['Corn', 'Soy'], region: 'Midlands' },
+    { id: 18, name: 'Storm Ridge',         slug: 'storm-ridge',         ha: 44.5, soil: 'Rocky Loam',  terrain: 'Hilly',         icon: '⛈️', price: 178000, gems: null, owned: false, perks: [{ label: 'Rare mineral deposits — bonus income', icon: '💎' },{ label: 'Unlocks Storm Chaser achievement', icon: '🏆' }], drawbacks: [{ label: 'Storm events — 20% crop loss risk', icon: '🌩️' },{ label: 'Rocky — plough at 60% speed', icon: '⚠️' },{ label: 'High machinery repair costs', icon: '🔧' }], badge: null, badge_color: null, crops: ['Rye', 'Oats'], region: 'Highland' },
+    { id: 19, name: 'Lakeside Stretch',    slug: 'lakeside-stretch',    ha: 17.6, soil: 'Silt Loam',   terrain: 'Flat',          icon: '🏊', price:  95000, gems: null, owned: false, perks: [{ label: 'Lake irrigation — free water', icon: '💧' },{ label: '+10% all crops near water', icon: '📈' },{ label: 'Fish income bonus', icon: '🐟' }], drawbacks: [{ label: 'Narrow access road — slow delivery', icon: '🚛' }], badge: null, badge_color: null, crops: ['Rice', 'Corn'], region: 'Lake District' },
+    { id: 20, name: 'Twin Oaks',           slug: 'twin-oaks',           ha: 8.8,  soil: 'Loam',        terrain: 'Flat',          icon: '🌳', price:  42000, gems: null, owned: false, perks: [{ label: 'Starter-friendly size', icon: '✅' },{ label: 'Heritage field — +8% XP bonus', icon: '⭐' }], drawbacks: [], badge: null, badge_color: null, crops: ['Wheat', 'Barley'], region: 'West Pasture' },
+    { id: 21, name: 'Volcanic Ash Flats',  slug: 'volcanic-ash-flats',  ha: 36.2, soil: 'Volcanic Ash',terrain: 'Flat',          icon: '🌋', price: 210000, gems: 300,  owned: false, perks: [{ label: '+35% yield — ultra-fertile ash soil', icon: '📈' },{ label: 'No fertiliser needed for 3 seasons', icon: '🧪' }], drawbacks: [{ label: 'Eruption risk — rare total crop loss', icon: '🌋' },{ label: 'Sulfur smell — driver morale -5%', icon: '😷' }], badge: 'Rare', badge_color: 'gold', crops: ['Wheat', 'Corn', 'Soy'], region: 'Volcanic Zone' },
+    { id: 22, name: 'Clay Knoll',          slug: 'clay-knoll',          ha: 15.0, soil: 'Heavy Clay',  terrain: 'Gentle slope',  icon: '🟤', price:  58000, gems: null, owned: false, perks: [{ label: 'Good for root vegetables', icon: '🥕' }], drawbacks: [{ label: 'Heavy clay — plough speed -25%', icon: '⚠️' },{ label: 'Compaction risk after rain', icon: '🌧️' }], badge: null, badge_color: null, crops: ['Beet', 'Potato', 'Carrot'], region: 'Midlands' },
+    { id: 23, name: 'Harvest Crest',       slug: 'harvest-crest',       ha: 48.3, soil: 'Loam',        terrain: 'Elevated',      icon: '🏆', price: 298000, gems: 350,  owned: false, perks: [{ label: '+15% all crops', icon: '📈' },{ label: 'Prestige field — unlocks Crest title', icon: '👑' },{ label: 'Panoramic view — tourist income', icon: '📸' }], drawbacks: [{ label: 'Wind exposure — 10% crop loss risk', icon: '🌬️' }], badge: 'Prestige', badge_color: 'gold', crops: ['Wheat', 'Barley', 'Canola'], region: 'Highland' },
+    { id: 24, name: 'Riverbend West',      slug: 'riverbend-west',      ha: 21.1, soil: 'Alluvial',    terrain: 'Flat',          icon: '🌊', price: 118000, gems: null, owned: false, perks: [{ label: 'Free irrigation from river', icon: '💧' },{ label: '+11% general yield', icon: '📈' }], drawbacks: [{ label: 'Seasonal flooding — spring crop risk', icon: '🌊' }], badge: null, badge_color: null, crops: ['Corn', 'Soy', 'Wheat'], region: 'River Valley' },
+] %}
+
+{% set per_page    = 12 %}
+{% set total       = all_fields|length %}
+{% set total_pages = (total / per_page)|round(0, 'ceil') %}
+{% set page        = current_page > total_pages ? total_pages : current_page %}
+{% set offset      = (page - 1) * per_page %}
+{% set fields      = all_fields|slice(offset, per_page) %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Fields' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Fields' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black"
+                    style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Fields</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">
+                    Browse {{ total }} available fields. You own <strong style="color:hsl(var(--green-mid));">{{ all_fields|filter(f => f.owned)|length }}</strong> of them.
+                </p>
+            </div>
+        </div>
+
+        {# ── Field cards grid ── #}
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for field in fields %}
+            {% set badge_style = field.badge_color == 'green'
+                ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));'
+                : (field.badge_color == 'gold'
+                    ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));'
+                    : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+
+            <div class="field-card rounded-2xl border flex flex-col overflow-hidden"
+                 style="background:hsl(var(--card));border-color:hsl({{ field.owned ? 'var(--green-mid) / 0.35' : 'var(--border)' }});box-shadow:var(--shadow-card);transition:box-shadow 0.2s ease,transform 0.2s ease;">
+
+                {# Card header — map-style area #}
+                <div class="relative h-36 flex items-center justify-center overflow-hidden"
+                     style="background:linear-gradient(135deg,hsl(var(--green-deep) / 0.08) 0%,hsl(var(--green-light) / 0.12) 100%);">
+
+                    {# Grid pattern overlay #}
+                    <svg class="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid-{{ field.id }}" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="hsl(120 40% 30%)" stroke-width="0.5"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid-{{ field.id }})"/>
+                    </svg>
+
+                    {# Field shape — abstract polygon #}
+                    <svg viewBox="0 0 120 80" class="absolute inset-0 w-full h-full opacity-20">
+                        {% if field.terrain == 'Flat' %}
+                        <polygon points="15,60 30,20 90,15 105,55 80,68 35,65"
+                                 fill="hsl(var(--green-mid))" stroke="hsl(var(--green-deep))" stroke-width="1.5"/>
+                        {% elseif field.terrain == 'Gentle slope' %}
+                        <polygon points="10,65 25,25 70,12 110,40 100,65 50,70"
+                                 fill="hsl(var(--green-mid))" stroke="hsl(var(--green-deep))" stroke-width="1.5"/>
+                        {% elseif field.terrain == 'Elevated' or field.terrain == 'Hilly' %}
+                        <polygon points="20,70 15,35 50,10 85,8 110,45 95,68 55,72"
+                                 fill="hsl(var(--green-mid))" stroke="hsl(var(--green-deep))" stroke-width="1.5"/>
+                        {% else %}
+                        <polygon points="20,65 10,30 60,10 100,25 110,60 70,70 30,68"
+                                 fill="hsl(var(--green-mid))" stroke="hsl(var(--green-deep))" stroke-width="1.5"/>
+                        {% endif %}
+                    </svg>
+
+                    {# Central icon #}
+                    <span class="relative text-4xl z-10 drop-shadow-sm select-none">{{ field.icon }}</span>
+
+                    {# Badge #}
+                    {% if field.badge %}
+                    <span class="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full z-10"
+                          style="{{ badge_style }}">{{ field.badge }}</span>
+                    {% endif %}
+
+                    {# Owned ribbon #}
+                    {% if field.owned %}
+                    <div class="absolute inset-0 z-20"
+                         style="background:hsl(var(--green-mid) / 0.82);color:hsl(var(--cream));backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;">
+                        <span style="display:block;font-size:0.875rem;font-weight:900;letter-spacing:0.05em;">You already own this field!</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {# Card body #}
+                <div class="flex flex-col flex-1 p-4 gap-3">
+
+                    {# Name + region #}
+                    <div>
+                        <h3 class="text-lg font-black leading-tight"
+                            style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ field.name }}</h3>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span class="text-xs" style="color:hsl(var(--muted-foreground));">{{ field.region }}</span>
+                        </div>
+                    </div>
+
+                    {# Spec pills #}
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                            📐 {{ field.ha }} ha
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                            🪨 {{ field.soil }}
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                            🗺️ {{ field.terrain }}
+                        </span>
+                    </div>
+
+                    {# Crops #}
+                    <div class="flex flex-wrap gap-1">
+                        {% for crop in field.crops %}
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--green-deep) / 0.08);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid) / 0.2);">{{ crop }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {# Perks #}
+                    {% if field.perks|length %}
+                    <div class="space-y-1">
+                        {% for perk in field.perks %}
+                        <div class="flex items-center gap-2 text-xs" style="color:hsl(var(--green-mid));">
+                            <span class="text-base leading-none shrink-0">{{ perk.icon }}</span>
+                            <span class="font-medium">{{ perk.label }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {# Drawbacks #}
+                    {% if field.drawbacks|length %}
+                    <div class="space-y-1">
+                        {% for d in field.drawbacks %}
+                        <div class="flex items-center gap-2 text-xs" style="color:hsl(var(--destructive));">
+                            <span class="text-base leading-none shrink-0">{{ d.icon }}</span>
+                            <span class="font-medium">{{ d.label }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {# Spacer #}
+                    <div class="flex-1"></div>
+
+                    {# Footer — price + action #}
+                    <div class="flex items-center justify-between gap-3 pt-2"
+                         style="border-top:1px solid hsl(var(--border));">
+                        <div class="flex flex-col gap-0.5">
+                            {% if field.owned %}
+                            <p class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Purchase price</p>
+                            <p class="text-base font-black line-through" style="color:hsl(var(--muted-foreground));">
+                                ${{ field.price|number_format(0, '.', ',') }}
+                            </p>
+                            {% else %}
+                            <p class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Purchase price</p>
+                            <p class="text-xl font-black" style="color:hsl(var(--foreground));">
+                                ${{ field.price|number_format(0, '.', ',') }}
+                            </p>
+                            {% if field.gems %}
+                            <div class="inline-flex items-center gap-1">
+                                <span class="text-base leading-none">💎</span>
+                                <span class="text-sm font-black" style="color:hsl(var(--gem));">+ {{ field.gems }} gems</span>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+
+                        {% if field.owned %}
+                        <div class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full"
+                             style="background:hsl(var(--green-mid) / 0.1);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid) / 0.25);">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            Owned
+                        </div>
+                        {% else %}
+                        <button onclick="openBuyModal({{ field.id }}, '{{ field.name|e('html_attr') }}', {{ field.price }}, {{ field.gems ?? 'null' }}, '{{ field.icon }}', '{{ field.ha }}', '{{ field.soil|e('html_attr') }}', '{{ field.terrain|e('html_attr') }}', '{{ field.region|e('html_attr') }}')"
+                                class="btn-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold shrink-0">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Buy Field
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# ── Pagination ── #}
+        {% if total_pages > 1 %}
+        <nav class="flex items-center justify-center gap-2 pt-4" aria-label="Pagination">
+
+            {# Prev #}
+            {% if page > 1 %}
+            <a href="{{ path('fields') }}?page={{ page - 1 }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed"
+                  style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </span>
+            {% endif %}
+
+            {# Page numbers #}
+            {% for p in 1..total_pages %}
+            {% if p == page %}
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-black"
+                  style="background:hsl(var(--green-mid));color:hsl(var(--cream));">{{ p }}</span>
+            {% else %}
+            <a href="{{ path('fields') }}?page={{ p }}"
+               class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">{{ p }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {# Next #}
+            {% if page < total_pages %}
+            <a href="{{ path('fields') }}?page={{ page + 1 }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed"
+                  style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            {% endif %}
+
+        </nav>
+        {% endif %}
+
+</main>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Buy Field
+   ═══════════════════════════════════════════════ #}
+<div id="modal-buy-field" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));max-height:90vh;">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4 shrink-0"
+             style="background:hsl(var(--green-deep));border-bottom:1px solid hsl(var(--green-mid)/0.3);">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">
+                    <span id="bfm-icon"></span> <span id="bfm-name"></span>
+                </h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Review details before purchasing</p>
+            </div>
+            <button onclick="closeBuyModal()" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Body #}
+        <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+
+            {# Spec strip #}
+            <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-xl p-3 flex flex-col gap-1 text-center" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Area</p>
+                    <p class="text-lg font-black" style="color:hsl(var(--foreground));"><span id="bfm-ha"></span> <span class="text-xs font-semibold" style="color:hsl(var(--muted-foreground));">ha</span></p>
+                </div>
+                <div class="rounded-xl p-3 flex flex-col gap-1 text-center" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Soil</p>
+                    <p class="text-sm font-black leading-tight" style="color:hsl(var(--foreground));"><span id="bfm-soil"></span></p>
+                </div>
+                <div class="rounded-xl p-3 flex flex-col gap-1 text-center" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Terrain</p>
+                    <p class="text-sm font-black leading-tight" style="color:hsl(var(--foreground));"><span id="bfm-terrain"></span></p>
+                </div>
+            </div>
+
+            {# Perks & drawbacks — injected by JS #}
+            <div id="bfm-perks-section" class="hidden space-y-1.5">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Benefits</p>
+                <div id="bfm-perks"></div>
+            </div>
+            <div id="bfm-drawbacks-section" class="hidden space-y-1.5">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Drawbacks</p>
+                <div id="bfm-drawbacks"></div>
+            </div>
+
+            {# Balance check #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Your balance</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">$124,500</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Field price</span>
+                    <span id="bfm-price-row" class="font-black" style="color:hsl(var(--destructive));"></span>
+                </div>
+                <div style="border-top:1px solid hsl(var(--border));"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Remaining balance</span>
+                    <span id="bfm-remaining" class="text-lg font-black"></span>
+                </div>
+
+                {# Gems row — shown only when field requires gems #}
+                <div id="bfm-gems-row" class="hidden pt-1" style="border-top:1px solid hsl(var(--border));">
+                    <div class="flex items-center justify-between text-sm mt-2">
+                        <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Your gems</span>
+                        <span class="inline-flex items-center gap-1 font-black" style="color:hsl(var(--gem));">💎 850</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm mt-1">
+                        <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Gems required</span>
+                        <span id="bfm-gems-cost" class="inline-flex items-center gap-1 font-black" style="color:hsl(var(--destructive));"></span>
+                    </div>
+                    <div style="border-top:1px solid hsl(var(--border));margin-top:0.5rem;"></div>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Remaining gems</span>
+                        <span id="bfm-gems-remaining" class="text-lg font-black"></span>
+                    </div>
+                </div>
+            </div>
+
+            {# Insufficient funds / gems warning #}
+            <div id="bfm-warning" class="hidden rounded-xl px-4 py-3 flex items-center gap-3"
+                 style="background:hsl(var(--destructive)/0.08);border:1px solid hsl(var(--destructive)/0.25);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <p class="text-sm font-semibold" style="color:hsl(var(--destructive));" id="bfm-warning-text">Insufficient funds.</p>
+            </div>
+
+            {# Confirm checkbox #}
+            <label id="bfm-confirm-wrap" class="flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors hover:bg-muted"
+                   style="border:1px solid hsl(var(--border));">
+                <input type="checkbox" id="bfm-confirm-check" onchange="updateBuyBtn()" class="mt-0.5 accent-green-700 shrink-0">
+                <span class="text-sm" style="color:hsl(var(--foreground));">
+                    I confirm I want to purchase <strong id="bfm-confirm-name"></strong> and understand this action cannot be undone.
+                </span>
+            </label>
+        </div>
+
+        {# Footer #}
+        <div class="px-6 py-4 shrink-0 flex gap-3" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeBuyModal()"
+                    class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                Cancel
+            </button>
+            <button id="bfm-buy-btn"
+                    disabled
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold opacity-40 cursor-not-allowed"
+                    style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Confirm Purchase
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+var PLAYER_BALANCE = 124500;
+var PLAYER_GEMS    = 850;
+
+// Field data keyed by id — perks & drawbacks injected from Twig
+var fieldData = {
+    {% for field in all_fields %}
+    {{ field.id }}: {
+        perks: [{% for p in field.perks %}{ icon: '{{ p.icon }}', label: '{{ p.label|e('js') }}' }{% if not loop.last %},{% endif %}{% endfor %}],
+        drawbacks: [{% for d in field.drawbacks %}{ icon: '{{ d.icon }}', label: '{{ d.label|e('js') }}' }{% if not loop.last %},{% endif %}{% endfor %}]
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
+function openBuyModal(id, name, price, gems, icon, ha, soil, terrain, region) {
+    // Populate header
+    document.getElementById('bfm-icon').textContent    = icon;
+    document.getElementById('bfm-name').textContent    = name;
+    document.getElementById('bfm-ha').textContent      = ha;
+    document.getElementById('bfm-soil').textContent    = soil;
+    document.getElementById('bfm-terrain').textContent = terrain;
+    document.getElementById('bfm-confirm-name').textContent = name;
+
+    // Money balance
+    var remaining  = PLAYER_BALANCE - price;
+    var canAfford  = remaining >= 0;
+    document.getElementById('bfm-price-row').textContent  = '-$' + price.toLocaleString();
+    document.getElementById('bfm-remaining').textContent  = (canAfford ? '' : '-') + '$' + Math.abs(remaining).toLocaleString();
+    document.getElementById('bfm-remaining').style.color  = canAfford ? 'hsl(var(--green-mid))' : 'hsl(var(--destructive))';
+
+    // Gems
+    var gemsRow = document.getElementById('bfm-gems-row');
+    var canAffordGems = true;
+    if (gems) {
+        gemsRow.classList.remove('hidden');
+        var gemsLeft = PLAYER_GEMS - gems;
+        canAffordGems = gemsLeft >= 0;
+        document.getElementById('bfm-gems-cost').innerHTML      = '💎 -' + gems + ' gems';
+        document.getElementById('bfm-gems-remaining').textContent = (canAffordGems ? '' : '-') + Math.abs(gemsLeft) + ' gems';
+        document.getElementById('bfm-gems-remaining').style.color = canAffordGems ? 'hsl(var(--gem))' : 'hsl(var(--destructive))';
+    } else {
+        gemsRow.classList.add('hidden');
+    }
+
+    // Warning
+    var canBuy = canAfford && canAffordGems;
+    var warning = document.getElementById('bfm-warning');
+    var warningText = document.getElementById('bfm-warning-text');
+    warning.classList.toggle('hidden', canBuy);
+    if (!canAfford && !canAffordGems) {
+        warningText.innerHTML = 'Insufficient funds and gems. You need <strong>$' + Math.abs(remaining).toLocaleString() + '</strong> more and <strong>' + Math.abs(PLAYER_GEMS - gems) + ' gems</strong>.';
+    } else if (!canAfford) {
+        warningText.innerHTML = 'Insufficient funds. You need <strong>$' + Math.abs(remaining).toLocaleString() + '</strong> more.';
+    } else if (!canAffordGems) {
+        warningText.innerHTML = 'Not enough gems. You need <strong>' + Math.abs(PLAYER_GEMS - gems) + ' more gems</strong>.';
+    }
+
+    // Confirm checkbox — disable if can't afford
+    document.getElementById('bfm-confirm-wrap').style.opacity = canBuy ? '1' : '0.45';
+    document.getElementById('bfm-confirm-wrap').style.pointerEvents = canBuy ? '' : 'none';
+
+    // Perks
+    var data = fieldData[id] || { perks: [], drawbacks: [] };
+    var perksEl = document.getElementById('bfm-perks');
+    var perksSection = document.getElementById('bfm-perks-section');
+    perksEl.innerHTML = '';
+    data.perks.forEach(function (p) {
+        perksEl.innerHTML += '<div class="flex items-center gap-2 text-sm" style="color:hsl(var(--green-mid));"><span class="text-base shrink-0">' + p.icon + '</span><span class="font-medium">' + p.label + '</span></div>';
+    });
+    perksSection.classList.toggle('hidden', data.perks.length === 0);
+
+    // Drawbacks
+    var dbEl = document.getElementById('bfm-drawbacks');
+    var dbSection = document.getElementById('bfm-drawbacks-section');
+    dbEl.innerHTML = '';
+    data.drawbacks.forEach(function (d) {
+        dbEl.innerHTML += '<div class="flex items-center gap-2 text-sm" style="color:hsl(var(--destructive));"><span class="text-base shrink-0">' + d.icon + '</span><span class="font-medium">' + d.label + '</span></div>';
+    });
+    dbSection.classList.toggle('hidden', data.drawbacks.length === 0);
+
+    // Reset checkbox & button
+    document.getElementById('bfm-confirm-check').checked = false;
+    updateBuyBtn();
+
+    // Show modal
+    var modal = document.getElementById('modal-buy-field');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    modal.addEventListener('click', function backdrop(e) {
+        if (e.target === modal) { closeBuyModal(); modal.removeEventListener('click', backdrop); }
+    });
+}
+
+function closeBuyModal() {
+    document.getElementById('modal-buy-field').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function updateBuyBtn() {
+    var checked = document.getElementById('bfm-confirm-check').checked;
+    var btn = document.getElementById('bfm-buy-btn');
+    btn.disabled = !checked;
+    btn.style.opacity = checked ? '1' : '0.4';
+    btn.style.cursor  = checked ? 'pointer' : 'not-allowed';
+}
+
+(function () {
+    // Field card hover
+    document.querySelectorAll('.field-card').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            card.style.boxShadow = '0 10px 32px -4px hsl(25 55% 14% / 0.22)';
+            card.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function () {
+            card.style.boxShadow = 'var(--shadow-card)';
+            card.style.transform = '';
+        });
+    });
+
+    // Mobile nav
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    // Mobile nested dropdowns
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    // User dropdown
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    // Desktop nav dropdowns
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+})();
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Farm Manager Game — Design System */
+
+@layer base {
+  :root {
+    /* Core palette */
+    --background: 52 40% 96%;           /* warm parchment */
+    --foreground: 25 55% 14%;           /* deep bark brown */
+
+    --card: 48 35% 92%;
+    --card-foreground: 25 55% 14%;
+
+    --popover: 48 35% 92%;
+    --popover-foreground: 25 55% 14%;
+
+    /* Primary — forest green */
+    --primary: 140 55% 22%;
+    --primary-foreground: 52 40% 96%;
+
+    /* Secondary — earth brown */
+    --secondary: 25 55% 28%;
+    --secondary-foreground: 52 40% 96%;
+
+    --muted: 48 20% 85%;
+    --muted-foreground: 25 30% 42%;
+
+    /* Accent — harvest gold */
+    --accent: 38 88% 50%;
+    --accent-foreground: 25 55% 14%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 52 40% 96%;
+
+    --border: 38 25% 78%;
+    --input: 38 25% 78%;
+    --ring: 140 55% 22%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --green-deep:   140 65% 15%;
+    --green-mid:    140 55% 22%;
+    --green-light:  130 45% 42%;
+    --brown-dark:   25 60% 18%;
+    --brown-mid:    25 55% 28%;
+    --brown-light:  30 50% 55%;
+    --gold:         38 88% 50%;
+    --gold-light:   45 92% 70%;
+    --cream:        52 40% 96%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(
+      to bottom,
+      hsl(140 65% 15% / 0.55) 0%,
+      hsl(25 60% 18% / 0.75) 100%
+    );
+    --gradient-section: linear-gradient(
+      135deg,
+      hsl(52 40% 96%) 0%,
+      hsl(130 30% 88%) 100%
+    );
+    --gradient-card: linear-gradient(
+      145deg,
+      hsl(48 35% 92%) 0%,
+      hsl(130 25% 86%) 100%
+    );
+    --gradient-cta: linear-gradient(
+      135deg,
+      hsl(140 55% 22%) 0%,
+      hsl(140 65% 15%) 100%
+    );
+
+    /* Shadows */
+    --shadow-card:  0 4px 24px -4px hsl(25 55% 14% / 0.14);
+    --shadow-btn:   0 6px 20px -4px hsl(140 55% 22% / 0.45);
+
+    /* Sidebar (unchanged) */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Lato', sans-serif;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  .animate-sway {
+    animation: sway 3s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50%       { transform: rotate(2deg); }
+  }
+}
+

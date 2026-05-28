@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recover Password — Farm Manager{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    {# ── Left panel – decorative ── #}
+    <aside class="hidden md:flex md:w-[46%] lg:w-[52%] flex-col justify-between p-10 xl:p-14 relative overflow-hidden"
+           style="background:var(--gradient-cta);">
+
+        <img src="{{ asset('images/hero-farm.jpg') }}" alt="Farm landscape"
+             class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"/>
+
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full opacity-10"
+             style="background:hsl(var(--gold));"></div>
+        <div class="absolute top-20 -right-16 w-64 h-64 rounded-full opacity-10"
+             style="background:hsl(var(--gold-light));"></div>
+
+        <div class="relative z-10">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-3 mb-16">
+                <span class="text-4xl">🌾</span>
+                <span class="text-2xl font-black tracking-tight"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <h1 class="text-4xl xl:text-5xl font-black leading-tight mb-5"
+                style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">
+                Don't worry, it happens
+            </h1>
+            <p class="text-base leading-relaxed" style="color:hsl(var(--cream) / 0.75);">
+                We'll send you a link to reset your password and get you back to your farm in no time.
+            </p>
+        </div>
+
+        <div class="relative z-10 rounded-2xl p-6"
+             style="background:hsl(var(--cream) / 0.08);border:1px solid hsl(var(--cream) / 0.15);">
+            <p class="text-sm leading-relaxed italic mb-4" style="color:hsl(var(--cream) / 0.85);">
+                "Farm Manager gave me something to look forward to every day. Building my farm season by season is genuinely addicting!"
+            </p>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold"
+                     style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">L</div>
+                <div>
+                    <p class="text-sm font-semibold" style="color:hsl(var(--cream));">Laura M.</p>
+                    <p class="text-xs" style="color:hsl(var(--cream) / 0.55);">Farmer since Spring 2024</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    {# ── Right panel – form ── #}
+    <main class="flex-1 flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-16 xl:px-24"
+          style="background:hsl(var(--background));">
+
+        {# Mobile logo #}
+        <a href="{{ path('homepage') }}" class="flex items-center gap-2 mb-8 md:hidden">
+            <span class="text-2xl">🌾</span>
+            <span class="text-xl font-black"
+                  style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Farm Manager</span>
+        </a>
+
+        <div class="w-full max-w-md mx-auto">
+
+            {# Icon #}
+{#            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"#}
+{#                 style="background:hsl(var(--accent) / 0.15);">#}
+{#                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--primary));"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>#}
+{#            </div>#}
+
+            <h2 class="text-3xl font-black mb-1"
+                style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Recover password</h2>
+            <p class="text-sm mb-8" style="color:hsl(var(--muted-foreground));">
+                Enter the email address linked to your account and we'll send you a reset link.
+            </p>
+
+            {# Form #}
+            <form method="post" action="/recover-password" class="flex flex-col gap-4">
+
+                {# Email #}
+                <div class="space-y-1.5">
+                    <label for="email" class="text-sm font-medium" style="color:hsl(var(--foreground));">Email address</label>
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <input id="email" name="email" type="email" placeholder="joe@farm.com" required
+                               class="w-full h-10 pl-9 pr-3 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 transition-colors"
+                               style="border:1px solid hsl(var(--border));background:hsl(var(--card));color:hsl(var(--foreground));"/>
+                    </div>
+                </div>
+
+                {# Submit #}
+                <button type="submit"
+                        class="w-full h-11 text-base font-bold rounded-xl mt-2 transition-all hover:opacity-90 active:scale-[0.98]"
+                        style="background:var(--gradient-cta);color:hsl(var(--cream));box-shadow:var(--shadow-btn);">
+                    Send reset link
+                </button>
+            </form>
+
+            {# Back to login #}
+            <p class="text-sm text-center mt-6" style="color:hsl(var(--muted-foreground));">
+                <a href="{{ path('login') }}" class="font-semibold hover:underline inline-flex items-center gap-1"
+                   style="color:hsl(var(--primary));">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    Back to sign in
+                </a>
+            </p>
+        </div>
+    </main>
+
+</div>
+{% endblock %}
+

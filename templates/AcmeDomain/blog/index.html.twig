@@ -1,0 +1,555 @@
+{% extends 'base.html.twig' %}
+{% block title %}Roadmap & Changelog — Farm Manager{% endblock %}
+{% block body %}
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Roadmap',     href: path('blog'),      children: [] },
+] %}
+{# ── All blog posts (newest first) ── #}
+{% set all_posts = [
+    {
+        slug: 'v1-4-0-seasonal-events',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.4.0',
+        date: '2026-02-18',
+        title: 'Seasonal Events & Weather Rework',
+        excerpt: 'We have completely redesigned the weather system. Storms now cascade over multiple days and affect soil moisture for up to a week. Seasonal events like the Harvest Festival and Spring Fair unlock limited-time contracts with premium payouts.',
+        highlights: ['Dynamic multi-day storm system', 'Soil moisture persistence', 'Harvest Festival limited-time contracts', 'Spring Fair vendor bonuses', 'New weather alerts in dashboard'],
+        author: 'Dev Team',
+        author_avatar: '👨‍💻',
+        read_min: 4,
+        pinned: true,
+    },
+    {
+        slug: 'roadmap-q2-2026',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2026-02-10',
+        title: 'Q2 2026 Roadmap: Multiplayer Co-op & Trade Routes',
+        excerpt: 'Our biggest update yet is coming this quarter. We are building real-time multiplayer co-op so you can team up with friends, share fields and split contract earnings. Trade routes will let you establish recurring deliveries between markets.',
+        highlights: ['Real-time multiplayer co-op (up to 4 players)', 'Shared field ownership', 'Contract revenue splitting', 'Trade route system', 'Cross-server market prices'],
+        author: 'Product Team',
+        author_avatar: '🗺️',
+        read_min: 6,
+        pinned: true,
+    },
+    {
+        slug: 'v1-3-5-driver-improvements',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.3.5',
+        date: '2026-01-30',
+        title: 'Driver AI Improvements & Salary Renegotiation',
+        excerpt: 'Elite drivers now make smarter routing decisions when multiple contracts are assigned. You can also open a renegotiation dialog after 30 in-game days to adjust salaries based on performance and market rates.',
+        highlights: ['Smart multi-contract routing for elite drivers', 'Salary renegotiation dialog', 'Driver morale system improvements', 'XP gain tuning for junior levels', 'Bug fix: drivers no longer clip through fences'],
+        author: 'Dev Team',
+        author_avatar: '👨‍💻',
+        read_min: 3,
+        pinned: false,
+    },
+    {
+        slug: 'new-crops-canola-sorghum',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.3.0',
+        date: '2026-01-15',
+        title: 'New Crops: Canola, Sorghum & Triticale',
+        excerpt: 'Three new crops have been added to the game. Canola brings high oil value but requires a specialised harvester header. Sorghum thrives on dryland fields and commands premium pricing in desert markets. Triticale is ideal for winter contracts.',
+        highlights: ['Canola — requires Flex Header attachment', 'Sorghum — drought-resistant, high desert price', 'Triticale — new winter crop cycle', 'Updated market price tables', 'New fertiliser recipes for oil crops'],
+        author: 'Content Team',
+        author_avatar: '🌱',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'showroom-expansion-harvesters',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.8',
+        date: '2025-12-20',
+        title: 'Showroom Expansion: 8 New Harvesters',
+        excerpt: 'Eight new harvester models from Claas, Case IH and New Holland are now available in the Showroom. Each comes with unique headers, engine upgrade slots and livery options. Older harvesters have received a price adjustment.',
+        highlights: ['8 new harvester models', 'Claas Lexion 8900 — flagship model', 'New Holland CR10.90 — wide header support', 'Livery customisation system', 'Price adjustment for legacy harvesters'],
+        author: 'Content Team',
+        author_avatar: '🚜',
+        read_min: 4,
+        pinned: false,
+    },
+    {
+        slug: 'roadmap-gem-economy',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2025-12-05',
+        title: 'Upcoming: Gem Economy Expansion',
+        excerpt: 'We are expanding the in-game gem system. Gems will soon be earnable through seasonal challenges, leaderboard rankings and special contracts. New gem-only fields and premium tool upgrades are planned for Q1 2026.',
+        highlights: ['Gem rewards for seasonal challenges', 'Leaderboard gem prizes', 'Gem-only premium fields', 'Gem-accelerated contract timer', 'Weekly gem bundle offers'],
+        author: 'Product Team',
+        author_avatar: '💎',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'v1-2-5-performance-update',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.5',
+        date: '2025-11-28',
+        title: 'Performance Update & Mobile Optimisation',
+        excerpt: 'This patch significantly reduces initial load times on mobile devices. The dashboard now lazy-loads contract cards and the showroom images are served in next-gen WebP format. Several memory leaks in long sessions have been fixed.',
+        highlights: ['50% faster initial load on mobile', 'Lazy-loaded dashboard cards', 'WebP image delivery in Showroom', 'Fixed memory leaks in sessions > 4h', 'Reduced CSS bundle size by 30%'],
+        author: 'Dev Team',
+        author_avatar: '⚡',
+        read_min: 3,
+        pinned: false,
+    },
+    {
+        slug: 'v1-2-0-fields-update',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.0',
+        date: '2025-11-10',
+        title: 'Fields System — Full Release',
+        excerpt: 'The Fields system is now fully live. Browse 24 unique fields, each with distinct soil types, terrain profiles, perks and drawbacks. Own fields to unlock bonus yield multipliers and exclusive contract access.',
+        highlights: ['24 unique purchasable fields', 'Soil & terrain system', 'Per-field yield multipliers', 'Field-exclusive contract pool', 'Buy field modal with gem support'],
+        author: 'Dev Team',
+        author_avatar: '🌾',
+        read_min: 4,
+        pinned: false,
+    },
+    {
+        slug: 'beta-launch-recap',
+        tag: 'news',
+        tag_label: 'News',
+        version: null,
+        date: '2025-10-01',
+        title: 'Beta Launch Recap & Thank You',
+        excerpt: 'We launched our closed beta with over 5,000 farmers. The feedback was incredible. Here are the top issues you reported, what we fixed, and what is coming next based on your suggestions.',
+        highlights: ['5,000+ beta participants', 'Top 10 bugs resolved', 'Feature votes summary', 'Roadmap adjustments based on feedback', 'Open beta date announced'],
+        author: 'Community Team',
+        author_avatar: '🎉',
+        read_min: 7,
+        pinned: false,
+    },
+    {
+        slug: 'roadmap-leaderboards',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2025-09-15',
+        title: 'Upcoming: Global Leaderboards & Seasons',
+        excerpt: 'Competitive farming is coming. Global leaderboards will track total earnings, contracts completed and field ownership. Each season will reset rankings and award exclusive cosmetic prizes to top farmers.',
+        highlights: ['Global earnings leaderboard', 'Season-based ranking resets', 'Exclusive cosmetic prizes', 'Regional leaderboards', 'Partnership leaderboards for co-op farms'],
+        author: 'Product Team',
+        author_avatar: '🏆',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'v1-0-0-launch',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.0.0',
+        date: '2025-08-01',
+        title: 'Farm Manager v1.0.0 — Official Launch!',
+        excerpt: 'Today is the day! After months of development and a successful beta, Farm Manager v1.0.0 is officially live. Plant crops, hire drivers, manage contracts and build your dream farm empire. Thank you for believing in us.',
+        highlights: ['Full contract system', 'Showroom with 20+ tools', 'Driver hiring & management', 'Markets with 12 locations', 'Gem economy foundation'],
+        author: 'Dev Team',
+        author_avatar: '🚀',
+        read_min: 8,
+        pinned: false,
+    },
+] %}
+{% set per_page    = 5 %}
+{% set total       = all_posts|length %}
+{% set total_pages = (total / per_page)|round(0, 'ceil') %}
+{% set page        = current_page > total_pages ? total_pages : current_page %}
+{% set offset      = (page - 1) * per_page %}
+{% set posts       = all_posts|slice(offset, per_page) %}
+{# ── Tag colours ── #}
+{% set tag_styles = {
+    changelog: 'background:hsl(var(--green-mid)/0.12);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.3);',
+    roadmap:   'background:hsl(220 70% 55% / 0.12);color:hsl(220 70% 65%);border:1px solid hsl(220 70% 55% / 0.3);',
+    news:      'background:hsl(var(--gold)/0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold)/0.3);',
+} %}
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Roadmap' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Roadmap' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-10 space-y-10">
+        {# ── Page header ── #}
+        <div class="text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest"
+                 style="background:hsl(var(--green-mid)/0.1);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.25);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Dev Journal
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">
+                Roadmap &amp; Changelog
+            </h1>
+            <p class="text-base max-w-xl mx-auto" style="color:hsl(var(--muted-foreground));">
+                Follow the evolution of Farm Manager — patch notes, upcoming features and dev insights, straight from the team.
+                <strong style="color:hsl(var(--foreground));">{{ total }} posts</strong> published.
+            </p>
+            {# Filter tabs #}
+            <div class="flex flex-wrap justify-center gap-2 pt-2" id="filter-tabs">
+                {% for key, label in { all: 'All', changelog: 'Changelog', roadmap: 'Roadmap', news: 'News' } %}
+                <button data-filter="{{ key }}"
+                        class="filter-tab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all border"
+                        style="{% if key == 'all' %}background:hsl(var(--green-mid));color:hsl(var(--cream));border-color:hsl(var(--green-mid));{% else %}background:transparent;color:hsl(var(--muted-foreground));border-color:hsl(var(--border));{% endif %}">
+                    {% if key == 'changelog' %}🔧{% elseif key == 'roadmap' %}🗺️{% elseif key == 'news' %}📢{% else %}📋{% endif %}
+                    {{ label }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {# ── Posts list ── #}
+        <div class="flex flex-col gap-6 mt-4" id="posts-list">
+            {% for post in posts %}
+            {% set is_pinned = post.pinned and page == 1 %}
+            <article class="blog-post rounded-2xl border overflow-hidden transition-all duration-200 cursor-pointer group flex flex-col h-full"
+                     data-tag="{{ post.tag }}"
+                     data-slug="{{ post.slug }}"
+                     style="background:hsl(var(--card));border-color:hsl({{ is_pinned ? 'var(--gold) / 0.5' : 'var(--border))' }};box-shadow:{{ is_pinned ? '0 0 0 1px hsl(var(--gold)/0.2), var(--shadow-card)' : 'var(--shadow-card)' }};">
+                {# Card header bar #}
+                <div class="flex items-center justify-between px-5 py-3 border-b"
+                     style="background:hsl(var(--green-deep) / 0.04);border-color:hsl(var(--border));">
+                    <div class="flex items-center gap-2.5">
+                        {# Tag badge #}
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                              style="{{ tag_styles[post.tag] }}">
+                            {% if post.tag == 'changelog' %}🔧{% elseif post.tag == 'roadmap' %}🗺️{% else %}📢{% endif %}
+                            {{ post.tag_label }}
+                        </span>
+                        {# Version #}
+                        {% if post.version %}
+                        <span class="text-xs font-mono font-bold px-2 py-0.5 rounded"
+                              style="background:hsl(var(--muted));color:hsl(var(--foreground));">{{ post.version }}</span>
+                        {% endif %}
+                        {# Pinned indicator #}
+                        {% if is_pinned %}
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold)/0.3);">
+                            📌 Pinned
+                        </span>
+                        {% endif %}
+                    </div>
+                    <time class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">
+                        {{ post.date|date('M d, Y') }}
+                    </time>
+                </div>
+                {# Card body #}
+                <div class="p-5 sm:p-6 flex flex-col gap-4 flex-1">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+                        {# Author avatar #}
+                        <div class="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-2xl"
+                             style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                            {{ post.author_avatar }}
+                        </div>
+                        {# Title + meta #}
+                        <div class="flex-1 min-w-0">
+                            <h2 class="text-xl sm:text-2xl font-black leading-tight group-hover:underline decoration-2 underline-offset-2"
+                                style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;text-decoration-color:hsl(var(--green-mid));">
+                                {{ post.title }}
+                            </h2>
+                            <div class="flex items-center gap-3 mt-1 text-xs" style="color:hsl(var(--muted-foreground));">
+                                <span>{{ post.author }}</span>
+                                <span>·</span>
+                                <span>{{ post.read_min }} min read</span>
+                            </div>
+                        </div>
+                    </div>
+                    {# Excerpt #}
+                    <p class="text-sm leading-relaxed" style="color:hsl(var(--muted-foreground));">{{ post.excerpt }}</p>
+                    {# Highlights #}
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {% for item in post.highlights %}
+                        <li class="flex items-center gap-2 text-sm" style="color:hsl(var(--foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+                            {{ item }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {# Read more footer #}
+                    <div class="flex-1"></div>
+                    <div class="flex items-center justify-between pt-3"
+                         style="border-top:1px solid hsl(var(--border));">
+                        <a href="{{ path('blog_post', { slug: post.slug }) }}"
+                           class="inline-flex items-center gap-1.5 text-sm font-bold transition-colors hover:gap-2.5"
+                           style="color:hsl(var(--green-mid));">
+                            Read full post
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </a>
+                        <div class="flex items-center gap-1.5" style="color:hsl(var(--muted-foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span class="text-xs font-medium">{{ post.read_min }} min</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {# ── Empty state (shown by JS when filter yields nothing) ── #}
+        <div id="empty-state" class="hidden text-center py-16 space-y-3">
+            <div class="text-5xl">📭</div>
+            <p class="text-lg font-bold" style="color:hsl(var(--foreground));">No posts found</p>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">Try a different filter or check back later.</p>
+        </div>
+        {# ── Pagination ── #}
+        {% if total_pages > 1 %}
+        <nav class="flex items-center justify-center gap-2 pt-2" aria-label="Pagination" id="pagination-nav">
+            {# Prev #}
+            {% if page > 1 %}
+            <a href="{{ path('blog') }}?page={{ page - 1 }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed"
+                  style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </span>
+            {% endif %}
+            {# Page numbers #}
+            {% for p in 1..total_pages %}
+            {% if p == page %}
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-black"
+                  style="background:hsl(var(--green-mid));color:hsl(var(--cream));">{{ p }}</span>
+            {% else %}
+            <a href="{{ path('blog') }}?page={{ p }}"
+               class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">{{ p }}</a>
+            {% endif %}
+            {% endfor %}
+            {# Next #}
+            {% if page < total_pages %}
+            <a href="{{ path('blog') }}?page={{ page + 1 }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed"
+                  style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </main>
+</div>
+<script>
+(function () {
+    /* ── Nav toggles ── */
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+    /* ── Post hover: subtle lift ── */
+    document.querySelectorAll('.blog-post').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            card.style.boxShadow = '0 8px 28px -4px hsl(0 0% 0% / 0.14)';
+            card.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function () {
+            card.style.boxShadow = '';
+            card.style.transform = '';
+        });
+        card.addEventListener('click', function (e) {
+            if (e.target.closest('a')) return; // let the link handle it
+            var slug = card.dataset.slug;
+            if (slug) window.location.href = card.querySelector('a[href]').href;
+        });
+    });
+    /* ── Client-side tag filter (filters visible cards on the current page) ── */
+    var tabs      = document.querySelectorAll('.filter-tab');
+    var articles  = document.querySelectorAll('.blog-post');
+    var emptyEl   = document.getElementById('empty-state');
+    var pagNav    = document.getElementById('pagination-nav');
+    var activeFilter = 'all';
+    var activeStyle   = 'background:hsl(var(--green-mid));color:hsl(var(--cream));border-color:hsl(var(--green-mid));';
+    var inactiveStyle = 'background:transparent;color:hsl(var(--muted-foreground));border-color:hsl(var(--border));';
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            activeFilter = tab.dataset.filter;
+            tabs.forEach(function (t) {
+                t.style.cssText = t.dataset.filter === activeFilter ? activeStyle : inactiveStyle;
+            });
+            var visible = 0;
+            articles.forEach(function (art) {
+                var show = activeFilter === 'all' || art.dataset.tag === activeFilter;
+                art.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            emptyEl.classList.toggle('hidden', visible > 0);
+            if (pagNav) pagNav.style.display = activeFilter === 'all' ? '' : 'none';
+        });
+    });
+})();
+</script>
+{% endblock %}

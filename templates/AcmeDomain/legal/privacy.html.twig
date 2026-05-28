@@ -1,0 +1,289 @@
+{% extends 'base.html.twig' %}
+{% block title %}Privacy Policy — Farm Manager{% endblock %}
+{% block body %}
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Roadmap',     href: path('blog'),      children: [] },
+] %}
+{% set sections = [
+    {
+        title: 'Information We Collect',
+        icon: '📋',
+        content: 'We collect information you provide directly when creating an account, such as your name, email address and password. During gameplay we also collect: session data (login times, session duration), gameplay data (contracts, fields owned, drivers hired, in-game transactions), device information (browser type, operating system, IP address) and communication data when you contact our support team.'
+    },
+    {
+        title: 'How We Use Your Information',
+        icon: '⚙️',
+        content: 'We use the information we collect to: operate and improve the Game; personalise your gameplay experience; process in-game purchases and Gem transactions; send account-related notifications and update announcements; detect and prevent fraud, cheating and abuse; respond to support requests; analyse usage patterns to improve game balance and features; comply with legal obligations.'
+    },
+    {
+        title: 'Cookies & Tracking Technologies',
+        icon: '🍪',
+        content: 'Farm Manager uses cookies and similar tracking technologies to keep you logged in, remember your preferences and analyse how you interact with the Game. We use session cookies (deleted when you close your browser) and persistent cookies (stored for a set period). You can control cookies through your browser settings, but disabling them may affect Game functionality.'
+    },
+    {
+        title: 'Sharing of Information',
+        icon: '🤝',
+        content: 'We do not sell your personal data. We may share your information with: service providers who assist in operating the Game (hosting, analytics, payment processing) under strict confidentiality agreements; law enforcement or government authorities when required by law; business partners in the event of a merger, acquisition or sale of assets, with prior notice to you.'
+    },
+    {
+        title: 'Data Retention',
+        icon: '🗄️',
+        content: 'We retain your personal data for as long as your account is active. If you delete your account, we will delete or anonymise your personal data within 30 days, except where retention is required by law (e.g. financial records related to Gem purchases may be kept for up to 7 years).'
+    },
+    {
+        title: 'Your Rights',
+        icon: '⚖️',
+        content: 'Depending on your jurisdiction, you may have the following rights regarding your personal data: the right to access the data we hold about you; the right to correct inaccurate data; the right to request deletion of your data; the right to restrict or object to processing; the right to data portability; the right to withdraw consent at any time. To exercise these rights, contact us at privacy@farmmanager.game.'
+    },
+    {
+        title: 'Children\'s Privacy',
+        icon: '👶',
+        content: 'Farm Manager is not intended for children under the age of 13. We do not knowingly collect personal data from children under 13. If we become aware that a child under 13 has provided us with personal data, we will delete it immediately. If you believe a child under 13 has created an account, please contact us at privacy@farmmanager.game.'
+    },
+    {
+        title: 'Security',
+        icon: '🔒',
+        content: 'We implement industry-standard security measures including SSL/TLS encryption, hashed password storage and regular security audits to protect your personal data. However, no method of transmission over the internet is 100% secure. We encourage you to use a strong, unique password for your Farm Manager account.'
+    },
+    {
+        title: 'International Data Transfers',
+        icon: '🌍',
+        content: 'Your data may be transferred to and processed in countries other than the one in which you reside. We ensure that such transfers comply with applicable data protection laws and that appropriate safeguards are in place, such as Standard Contractual Clauses approved by the European Commission.'
+    },
+    {
+        title: 'Third-Party Links',
+        icon: '🔗',
+        content: 'The Game may contain links to third-party websites or services. This Privacy Policy does not apply to those third-party sites. We encourage you to review the privacy policies of any third-party sites you visit. We are not responsible for the content or privacy practices of those sites.'
+    },
+    {
+        title: 'Changes to This Policy',
+        icon: '📝',
+        content: 'We may update this Privacy Policy from time to time. We will notify you of significant changes via in-game notification or email at least 14 days before the changes take effect. Your continued use of the Game after the effective date constitutes your acceptance of the updated policy.'
+    },
+    {
+        title: 'Contact & Data Controller',
+        icon: '📬',
+        content: 'Farm Manager acts as the data controller for personal data collected through the Game. If you have any questions, concerns or requests regarding this Privacy Policy or your personal data, please contact our Data Protection Officer at privacy@farmmanager.game or write to us at: Farm Manager, Legal Department, [Address].'
+    },
+] %}
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span><span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg" style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0" style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-10">
+        <div class="flex flex-col lg:flex-row gap-10">
+            {# ── Sidebar TOC ── #}
+            <aside class="lg:w-64 shrink-0">
+                <div class="sticky top-24 rounded-2xl border p-5 space-y-1" style="background:hsl(var(--card));border-color:hsl(var(--border));">
+                    <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color:hsl(var(--muted-foreground));">On this page</p>
+                    {% for section in sections %}
+                    <a href="#section-{{ loop.index }}"
+                       class="flex items-center gap-2 text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted"
+                       style="color:hsl(var(--foreground));">
+                        <span class="text-base leading-none shrink-0">{{ section.icon }}</span>
+                        <span class="truncate">{{ section.title }}</span>
+                    </a>
+                    {% endfor %}
+                    <div class="pt-3 mt-3 space-y-1.5" style="border-top:1px solid hsl(var(--border));">
+                        <a href="{{ path('terms') }}" class="flex items-center gap-2 text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted" style="color:hsl(var(--muted-foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Terms &amp; Conditions
+                        </a>
+                        <a href="{{ path('faq') }}" class="flex items-center gap-2 text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted" style="color:hsl(var(--muted-foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            FAQ
+                        </a>
+                    </div>
+                </div>
+            </aside>
+            {# ── Content ── #}
+            <article class="flex-1 min-w-0">
+                {# Page header #}
+                <div class="mb-8 pb-6" style="border-bottom:2px solid hsl(var(--border));">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4"
+                         style="background:hsl(220 70% 55% / 0.12);color:hsl(220 70% 65%);border:1px solid hsl(220 70% 55% / 0.3);">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Privacy
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black mb-2" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Privacy Policy</h1>
+                    <p class="text-sm" style="color:hsl(var(--muted-foreground));">Last updated: <strong style="color:hsl(var(--foreground));">February 22, 2026</strong> · Effective immediately</p>
+                    <p class="text-sm mt-3 leading-relaxed" style="color:hsl(var(--muted-foreground));">
+                        Your privacy matters to us. This policy explains what data we collect, why we collect it and how we protect it when you play Farm Manager.
+                    </p>
+                </div>
+                {# Sections #}
+                <div class="space-y-8">
+                    {% for section in sections %}
+                    <section id="section-{{ loop.index }}" class="scroll-mt-24">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-xl"
+                                  style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.2);">{{ section.icon }}</span>
+                            <h2 class="text-lg sm:text-xl font-black pt-1.5" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ section.title }}</h2>
+                        </div>
+                        <p class="text-base leading-relaxed pl-12" style="color:hsl(var(--foreground) / 0.8);">{{ section.content }}</p>
+                    </section>
+                    {% if not loop.last %}
+                    <div style="border-top:1px solid hsl(var(--border));"></div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {# Footer note #}
+                <div class="mt-10 pt-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between" style="border-top:2px solid hsl(var(--border));">
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));">© 2026 Farm Manager. All rights reserved.</p>
+                    <div class="flex gap-4 text-sm font-semibold">
+                        <a href="{{ path('terms') }}"   class="transition-colors hover:underline" style="color:hsl(var(--green-mid));">Terms &amp; Conditions</a>
+                        <a href="{{ path('faq') }}"     class="transition-colors hover:underline" style="color:hsl(var(--green-mid));">FAQ</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+</div>
+<script>
+(function () {
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) { e.stopPropagation(); userMenu.classList.toggle('hidden'); });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { if (m !== menu) m.classList.add('hidden'); });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+    var tocLinks = document.querySelectorAll('aside a[href^="#"]');
+    var sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', function () {
+        var current = '';
+        sections.forEach(function (s) { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+        tocLinks.forEach(function (a) {
+            var active = a.getAttribute('href') === '#' + current;
+            a.style.background = active ? 'hsl(220 70% 55% / 0.1)' : '';
+            a.style.color = active ? 'hsl(220 70% 65%)' : '';
+            a.style.fontWeight = active ? '700' : '';
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+.git
+.ci-scripts
+automation
+!automation/.docker/php/config/preload.ini
+node_modules
+var/cache/
+var/log
+vendor

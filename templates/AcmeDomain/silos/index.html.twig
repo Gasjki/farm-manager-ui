@@ -1,0 +1,1132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Silos — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard', href: path('dashboard'), children: [] },
+    { label: 'My Farm', href: '#', children: [
+        { label: 'Inventory',   href: '#' },
+        { label: 'Contracts',   href: path('contracts') },
+        { label: 'Drivers',     href: path('drivers') },
+        { label: 'Silos',       href: path('silos') },
+        { label: 'Fields',      href: path('fields') },
+    ]},
+    { label: 'Showroom', href: path('showroom'), children: [] },
+    { label: 'Markets',  href: path('markets'),  children: [] },
+    { label: 'Community', href: '#', children: [
+        { label: 'Users',         href: '#' },
+        { label: 'Partnerships',  href: '#' },
+        { label: 'Leaderboard',   href: '#' },
+    ]},
+] %}
+
+{#
+    Silo level definitions
+    Each level: capacity (tonnes), upgrade_cost_money, upgrade_cost_gems
+    Level 0 = empty slot (build cost = level 1 cost)
+#}
+{% set level_defs = [
+    { level: 1, label: 'Basic',    capacity:  500, cost_money:  25000, cost_gems:   0, xp:  200, duration: null,      duration_label: null,       color: 'hsl(var(--muted-foreground))',  bg: 'hsl(var(--muted))',                fill_pct: 20 },
+    { level: 2, label: 'Standard', capacity: 1200, cost_money:  60000, cost_gems:  25, xp:  500, duration: '4h',      duration_label: '4 hours',  color: 'hsl(var(--green-light))',       bg: 'hsl(var(--green-light) / 0.12)',    fill_pct: 40 },
+    { level: 3, label: 'Large',    capacity: 2500, cost_money: 120000, cost_gems:  60, xp: 1000, duration: '12h',     duration_label: '12 hours', color: 'hsl(var(--green-mid))',         bg: 'hsl(var(--green-mid) / 0.12)',      fill_pct: 60 },
+    { level: 4, label: 'XL',       capacity: 4500, cost_money: 220000, cost_gems: 120, xp: 2000, duration: '24h',     duration_label: '1 day',    color: 'hsl(210 80% 60%)',              bg: 'hsl(210 80% 60% / 0.12)',           fill_pct: 80 },
+    { level: 5, label: 'Mega',     capacity: 8000, cost_money: 400000, cost_gems: 250, xp: 4000, duration: '3d',      duration_label: '3 days',   color: 'hsl(var(--gold))',              bg: 'hsl(var(--gold) / 0.12)',           fill_pct: 100 },
+] %}
+
+{#
+    Player silos — max 5 slots.
+    status: 'owned' | 'building' | 'empty'
+    level: current level (0 = being built from scratch, 1-5 if upgrading existing)
+    building_to: target level (only if status == 'building')
+    finish_ts: Unix timestamp of completion (only if status == 'building')
+    stored: array of { crop, icon, tonnes }
+#}
+{% set silos = [
+    {
+        id: 1,
+        status: 'owned',
+        name: 'Silo A',
+        level: 3,
+        building_to: null,
+        finish_ts: null,
+        stored: [
+            { crop: 'Wheat',  icon: '🌾', tonnes: 820 },
+            { crop: 'Barley', icon: '🌿', tonnes: 410 },
+        ]
+    },
+    {
+        id: 2,
+        status: 'owned',
+        name: 'Silo B',
+        level: 2,
+        building_to: null,
+        finish_ts: null,
+        stored: [
+            { crop: 'Corn',   icon: '🌽', tonnes: 950 },
+        ]
+    },
+    {
+        id: 3,
+        status: 'building',
+        name: 'Silo C',
+        level: 1,
+        building_to: 2,
+        finish_ts: 1741686400,
+        stored: []
+    },
+    {
+        id: 4,
+        status: 'building',
+        name: 'Slot 4',
+        level: 0,
+        building_to: 1,
+        finish_ts: 1742600000,
+        stored: []
+    },
+    {
+        id: 5,
+        status: 'empty',
+        name: 'Slot 5',
+        level: null,
+        building_to: null,
+        finish_ts: null,
+        stored: []
+    },
+] %}
+
+{% set max_slots      = 5 %}
+{% set owned_count    = silos|filter(s => s.status == 'owned')|length %}
+{% set building_count = silos|filter(s => s.status == 'building')|length %}
+{% set total_stored   = 0 %}
+{% for s in silos %}{% if s.status == 'owned' %}{% for crop in s.stored %}{% set total_stored = total_stored + crop.tonnes %}{% endfor %}{% endif %}{% endfor %}
+
+{% set total_capacity = 0 %}
+{% for s in silos %}
+    {% if s.status == 'owned' %}
+        {% for ld in level_defs %}{% if ld.level == s.level %}{% set total_capacity = total_capacity + ld.capacity %}{% endif %}{% endfor %}
+    {% endif %}
+{% endfor %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2 shrink-0">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1 flex-1 justify-center">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-sm leading-none">💎</span><span>850</span>
+                </div>
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="14" height="14" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+
+                {# Notification bell #}
+                <a href="{{ path('notifications') }}"
+                   class="relative flex items-center justify-center h-9 w-9 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black"
+                          style="background:hsl(var(--destructive));color:#fff;">2</span>
+                </a>
+
+                {# User menu #}
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <a href="{{ path('achievements') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;background:hsl(var(--green-mid)/0.06);">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>Achievements</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">8/15</span>
+                        </a>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <a href="#"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold transition-all hover:brightness-110 group"
+                           style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));color:hsl(220 70% 70%);text-decoration:none;">
+                            <span class="flex items-center justify-center h-6 w-6 rounded-full text-base shrink-0 transition-transform group-hover:scale-110"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.25),hsl(270 70% 60% / 0.25));">💎</span>
+                            <span>Buy Gems</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">SHOP</span>
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                {# Mobile hamburger #}
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                        aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black"
+                    style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">My Silos</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">
+                    {{ owned_count }} active, {{ building_count }} under construction, {{ max_slots - owned_count - building_count }} free —
+                    storing <strong style="color:hsl(var(--green-mid));">{{ total_stored }} t</strong>
+                    of <strong style="color:hsl(var(--foreground));">{{ total_capacity }} t</strong> total capacity.
+                </p>
+            </div>
+        </div>
+
+        {# ── Overall capacity bar ── #}
+        {% if total_capacity > 0 %}
+        {% set overall_pct = ((total_stored / total_capacity) * 100)|round %}
+        <div class="rounded-2xl p-5 flex flex-col gap-3" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Overall Storage Utilisation</span>
+                <span class="text-sm font-black" style="color:hsl({{ overall_pct >= 90 ? 'var(--destructive)' : (overall_pct >= 65 ? 'var(--gold)' : 'var(--green-mid)') }});">
+                    {{ overall_pct }}%
+                </span>
+            </div>
+            <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                <div class="h-full rounded-full transition-all"
+                     style="width:{{ overall_pct }}%;background:linear-gradient(90deg,hsl(var(--green-deep)),hsl({{ overall_pct >= 90 ? 'var(--destructive)' : (overall_pct >= 65 ? 'var(--gold)' : 'var(--green-mid)') }}));"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs font-medium" style="color:hsl(var(--muted-foreground));">
+                <span>{{ total_stored }} t stored</span>
+                <span>{{ total_capacity - total_stored }} t free</span>
+                <span>{{ total_capacity }} t total</span>
+            </div>
+        </div>
+        {% endif %}
+
+
+        {# ── Silos grid ── #}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for silo in silos %}
+
+            {# Resolve current level def #}
+            {% set cur_ld = null %}
+            {% if silo.status == 'owned' %}
+                {% for ld in level_defs %}{% if ld.level == silo.level %}{% set cur_ld = ld %}{% endif %}{% endfor %}
+            {% endif %}
+
+            {# Resolve building target level def #}
+            {% set building_to_ld = null %}
+            {% if silo.status == 'building' %}
+                {% for ld in level_defs %}{% if ld.level == silo.building_to %}{% set building_to_ld = ld %}{% endif %}{% endfor %}
+            {% endif %}
+
+            {# Resolve next level def #}
+            {% set next_ld = null %}
+            {% if silo.status == 'owned' and silo.level < 5 %}
+                {% for ld in level_defs %}{% if ld.level == silo.level + 1 %}{% set next_ld = ld %}{% endif %}{% endfor %}
+            {% endif %}
+
+            {# Build cost (level 1 def) #}
+            {% set build_ld = level_defs[0] %}
+
+            {# Stored tonnes for this silo #}
+            {% set silo_stored = 0 %}
+            {% for crop in silo.stored %}{% set silo_stored = silo_stored + crop.tonnes %}{% endfor %}
+
+            {# Fill % #}
+            {% set silo_capacity = cur_ld ? cur_ld.capacity : 0 %}
+            {% set silo_pct = silo_capacity > 0 ? ((silo_stored / silo_capacity) * 100)|round : 0 %}
+
+            {# Card #}
+            <div class="rounded-2xl border flex flex-col overflow-hidden transition-all duration-200"
+                 style="background:hsl(var(--card));
+                        border-color:hsl({{ silo.status == 'owned' ? (cur_ld ? cur_ld.color ~ ' / 0.4' : 'var(--green-mid) / 0.4') : (silo.status == 'building' ? '38 92% 50% / 0.5' : 'var(--border)') }});
+                        box-shadow:var(--shadow-card);">
+
+                {# Card header #}
+                <div class="flex items-center justify-between px-5 py-4"
+                     style="background:{{ silo.status == 'owned' ? (cur_ld ? cur_ld.bg : 'hsl(var(--muted))') : (silo.status == 'building' ? 'hsl(38 92% 50% / 0.1)' : 'hsl(var(--muted))') }};
+                            border-bottom:1px solid hsl(var(--border));">
+                    <div class="flex items-center gap-3">
+                        {# Silo illustration #}
+                        <div class="relative flex items-end justify-center shrink-0" style="width:44px;height:56px;">
+                            <svg viewBox="0 0 40 56" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                {% if silo.status == 'owned' and cur_ld %}
+                                <rect x="2" y="12" width="36" height="40" rx="4" stroke="{{ cur_ld.color }}" stroke-width="2" fill="hsl(var(--muted))"/>
+                                {% set fill_h = (40 * silo_pct / 100)|round %}
+                                {% set fill_y = 52 - fill_h %}
+                                {% if fill_h > 0 %}
+                                <rect x="2" y="{{ fill_y }}" width="36" height="{{ fill_h }}" rx="0" fill="{{ cur_ld.color }}" opacity="0.4"/>
+                                {% endif %}
+                                <polygon points="0,14 20,2 40,14" fill="{{ cur_ld.color }}" opacity="0.8"/>
+                                <line x1="2" y1="28" x2="38" y2="28" stroke="{{ cur_ld.color }}" stroke-width="1.5" opacity="0.5"/>
+                                <line x1="2" y1="40" x2="38" y2="40" stroke="{{ cur_ld.color }}" stroke-width="1.5" opacity="0.5"/>
+                                {% elseif silo.status == 'building' %}
+                                {# Scaffolding / under-construction look #}
+                                <rect x="2" y="12" width="36" height="40" rx="4" stroke="hsl(38 92% 50%)" stroke-width="2" stroke-dasharray="5 3" fill="hsl(38 92% 50% / 0.08)"/>
+                                <polygon points="0,14 20,2 40,14" fill="hsl(38 92% 50%)" opacity="0.4"/>
+                                {# scaffolding bars #}
+                                <line x1="2" y1="24" x2="38" y2="24" stroke="hsl(38 92% 50%)" stroke-width="2" opacity="0.5"/>
+                                <line x1="2" y1="38" x2="38" y2="38" stroke="hsl(38 92% 50%)" stroke-width="2" opacity="0.5"/>
+                                <line x1="14" y1="12" x2="14" y2="52" stroke="hsl(38 92% 50%)" stroke-width="1.5" opacity="0.4"/>
+                                <line x1="26" y1="12" x2="26" y2="52" stroke="hsl(38 92% 50%)" stroke-width="1.5" opacity="0.4"/>
+                                {% else %}
+                                {# Empty slot — dashed outline #}
+                                <rect x="2" y="12" width="36" height="40" rx="4" stroke="hsl(var(--muted-foreground))" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+                                <polygon points="0,14 20,2 40,14" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.5"/>
+                                <text x="20" y="36" text-anchor="middle" font-size="12" fill="hsl(var(--muted-foreground))" opacity="0.6">+</text>
+                                {% endif %}
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-black text-base" style="color:hsl(var(--foreground));">{{ silo.name }}</p>
+                            {% if silo.status == 'owned' and cur_ld %}
+                            <span class="inline-flex text-[11px] font-black px-2 py-0.5 rounded-full"
+                                  style="background:{{ cur_ld.color }};color:#fff;">Lv. {{ silo.level }} — {{ cur_ld.label }}</span>
+                            {% elseif silo.status == 'building' %}
+                            <span class="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full"
+                                  style="background:hsl(38 92% 50%);color:#fff;">
+                                🏗️ Building…
+                            </span>
+                            {% else %}
+                            <span class="inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full"
+                                  style="background:hsl(var(--border));color:hsl(var(--muted-foreground));">Empty slot</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if silo.status == 'owned' %}
+                    <span class="text-2xl">🏗️</span>
+                    {% elseif silo.status == 'building' %}
+                    <span class="text-2xl silo-building-spin">⚙️</span>
+                    {% else %}
+                    <span class="text-2xl opacity-30">🏗️</span>
+                    {% endif %}
+                </div>
+
+                {# Card body #}
+                <div class="flex flex-col flex-1 p-5 gap-4">
+
+                    {% if silo.status == 'building' and building_to_ld %}
+
+                        {# What's being built #}
+                        <div class="flex items-center gap-3 rounded-xl p-3" style="background:hsl(38 92% 50% / 0.08);border:1px solid hsl(38 92% 50% / 0.25);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(38 92% 50%);shrink:0;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+                            <div class="flex flex-col gap-0.5">
+                                <p class="text-xs font-black" style="color:hsl(var(--foreground));">
+                                    {% if silo.level == 0 %}
+                                        Building Level 1 — {{ building_to_ld.label }}
+                                    {% else %}
+                                        Upgrading Lv. {{ silo.level }} → Lv. {{ building_to_ld.level }} ({{ building_to_ld.label }})
+                                    {% endif %}
+                                </p>
+                                <p class="text-[11px]" style="color:hsl(var(--muted-foreground));">
+                                    Will hold up to <strong>{{ building_to_ld.capacity|number_format(0,'.', ',') }} t</strong> when complete
+                                </p>
+                            </div>
+                        </div>
+
+                        {# Countdown timer #}
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span style="color:hsl(var(--muted-foreground));">Time remaining</span>
+                                <span class="silo-countdown font-black tabular-nums"
+                                      data-finish="{{ silo.finish_ts }}"
+                                      style="color:hsl(38 92% 50%);">calculating…</span>
+                            </div>
+                            {# Animated progress bar (JS fills width) #}
+                            <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                                <div class="silo-progress-bar h-full rounded-full"
+                                     data-finish="{{ silo.finish_ts }}"
+                                     data-duration="{{ building_to_ld.duration }}"
+                                     style="width:0%;background:linear-gradient(90deg,hsl(38 92% 40%),hsl(38 92% 60%));transition:width 1s linear;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px]" style="color:hsl(var(--muted-foreground));">
+                                <span>Started</span>
+                                <span>Total: {{ building_to_ld.duration_label }}</span>
+                            </div>
+                        </div>
+
+                        {# Rewards on completion #}
+                        <div class="flex flex-wrap gap-2">
+                            <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                  style="background:hsl(var(--gold) / 0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.25);">
+                                ⚡ +{{ building_to_ld.xp|number_format(0,'.', ',') }} XP on completion
+                            </span>
+                        </div>
+
+                        {# Speed-up with gems #}
+                        <div class="mt-auto pt-3 border-t" style="border-color:hsl(var(--border));">
+                            <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color:hsl(var(--muted-foreground));">Finish instantly</p>
+                            <button onclick="openSpeedUpModal({{ silo.id }}, '{{ silo.name }}', {{ silo.finish_ts }}, {{ building_to_ld.level }}, '{{ building_to_ld.label }}')"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110"
+                                    style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">
+                                <span class="text-base">💎</span>
+                                Speed up with Gems
+                            </button>
+                        </div>
+
+                    {% elseif silo.status == 'owned' and cur_ld %}
+
+                        {# Capacity progress bar #}
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span style="color:hsl(var(--muted-foreground));">Stored</span>
+                                <span style="color:hsl({{ silo_pct >= 90 ? 'var(--destructive)' : (silo_pct >= 65 ? 'var(--gold)' : 'var(--green-mid)') }});">
+                                    {{ silo_stored }} / {{ cur_ld.capacity }} t ({{ silo_pct }}%)
+                                </span>
+                            </div>
+                            <div class="h-2.5 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                                <div class="h-full rounded-full transition-all"
+                                     style="width:{{ silo_pct }}%;background:{{ cur_ld.color }};{% if silo_pct >= 90 %}animation:pulse-bar 1.5s ease-in-out infinite;{% endif %}"></div>
+                            </div>
+                            <div class="text-xs" style="color:hsl(var(--muted-foreground));">
+                                {{ cur_ld.capacity - silo_stored }} t free
+                            </div>
+                        </div>
+
+                        {# Crop breakdown #}
+                        {% if silo.stored|length > 0 %}
+                        <div class="flex flex-col gap-2">
+                            <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Contents</p>
+                            {% for crop in silo.stored %}
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-base">{{ crop.icon }}</span>
+                                    <span class="text-sm font-semibold" style="color:hsl(var(--foreground));">{{ crop.crop }}</span>
+                                </div>
+                                <span class="text-sm font-bold" style="color:hsl(var(--muted-foreground));">{{ crop.tonnes }} t</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="flex flex-col items-center justify-center py-4 gap-1 rounded-xl" style="background:hsl(var(--muted));">
+                            <span class="text-2xl">📭</span>
+                            <p class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Silo is empty</p>
+                        </div>
+                        {% endif %}
+
+                        {# Upgrade button (if not max level) #}
+                        {% if next_ld %}
+                        <div class="mt-auto pt-3 border-t" style="border-color:hsl(var(--border));">
+                            <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color:hsl(var(--muted-foreground));">Upgrade to Lv. {{ next_ld.level }} — {{ next_ld.label }}</p>
+                            <div class="flex items-center gap-2 flex-wrap mb-3">
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    ${{ next_ld.cost_money|number_format(0,'.', ',') }}
+                                </span>
+                                {% if next_ld.cost_gems > 0 %}
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                                    💎 {{ next_ld.cost_gems }} gems
+                                </span>
+                                {% endif %}
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--gold) / 0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.25);">
+                                    ⚡ +{{ next_ld.xp|number_format(0,'.', ',') }} XP
+                                </span>
+                                {% if next_ld.duration_label %}
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    {{ next_ld.duration_label }}
+                                </span>
+                                {% endif %}
+                                <span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                                    → {{ next_ld.capacity|number_format(0,'.', ',') }} t
+                                </span>
+                            </div>
+                            <button onclick="openUpgradeModal({{ silo.id }}, '{{ silo.name }}', {{ silo.level }}, {{ next_ld.level }}, '{{ next_ld.label }}', {{ next_ld.cost_money }}, {{ next_ld.cost_gems }}, {{ next_ld.capacity }}, {{ next_ld.xp }}, '{{ next_ld.duration_label }}')"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110"
+                                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                                Upgrade Silo
+                            </button>
+                        </div>
+                        {% else %}
+                        <div class="mt-auto pt-3 border-t flex items-center gap-2" style="border-color:hsl(var(--border));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span class="text-sm font-bold" style="color:hsl(var(--gold));">Max level reached</span>
+                        </div>
+                        {% endif %}
+
+                    {% else %}
+
+                        {# Empty slot — build prompt #}
+                        <div class="flex flex-col items-center justify-center flex-1 gap-4 py-6 text-center">
+                            <div class="flex h-16 w-16 items-center justify-center rounded-full text-3xl"
+                                 style="background:hsl(var(--muted));border:2px dashed hsl(var(--border));">🏗️</div>
+                            <div>
+                                <p class="font-bold text-sm" style="color:hsl(var(--foreground));">Empty slot</p>
+                                <p class="text-xs mt-0.5" style="color:hsl(var(--muted-foreground));">Build a silo here to store your crops</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap justify-center">
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    ${{ build_ld.cost_money|number_format(0,'.', ',') }}
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--gold) / 0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.25);">
+                                    ⚡ +{{ build_ld.xp|number_format(0,'.', ',') }} XP
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full"
+                                      style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                                    {{ build_ld.capacity }} t capacity
+                                </span>
+                            </div>
+                            <button onclick="openBuildModal({{ silo.id }}, '{{ silo.name }}', {{ build_ld.cost_money }}, {{ build_ld.capacity }}, {{ build_ld.xp }})"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110"
+                                    style="background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                Build Silo
+                            </button>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </main>
+</div>
+
+{# ── Build Modal ── #}
+<div id="build-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.06);">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🏗️</span>
+                <div>
+                    <h3 class="font-black text-base" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Build Silo</h3>
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));" id="build-slot-label">Slot —</p>
+                </div>
+            </div>
+            <button onclick="closeBuildModal()" class="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-muted"
+                    style="color:hsl(var(--muted-foreground));">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Body #}
+        <div class="px-6 py-5 flex flex-col gap-5">
+
+            {# Level 1 preview #}
+            <div class="flex items-center gap-4 rounded-xl p-4" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex items-end justify-center shrink-0" style="width:40px;height:52px;">
+                    <svg viewBox="0 0 40 56" class="w-full h-full" fill="none">
+                        <rect x="2" y="12" width="36" height="40" rx="4" stroke="hsl(var(--muted-foreground))" stroke-width="2" fill="hsl(var(--card))"/>
+                        <polygon points="0,14 20,2 40,14" fill="hsl(var(--muted-foreground))" opacity="0.6"/>
+                        <line x1="2" y1="28" x2="38" y2="28" stroke="hsl(var(--muted-foreground))" stroke-width="1.5" opacity="0.4"/>
+                        <line x1="2" y1="40" x2="38" y2="40" stroke="hsl(var(--muted-foreground))" stroke-width="1.5" opacity="0.4"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs font-black uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Level 1 — Basic</span>
+                    <span class="text-2xl font-black" style="color:hsl(var(--foreground));" id="build-capacity">500 t</span>
+                    <span class="text-xs" style="color:hsl(var(--muted-foreground));">starting capacity</span>
+                </div>
+            </div>
+
+            {# Cost summary #}
+            <div class="flex flex-col gap-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Cost</p>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--gold)/0.08);border:1px solid hsl(var(--gold)/0.25);">
+                    <div class="flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Money</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(var(--gold));" id="build-cost-money">$25,000</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.25);">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">💎</span>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Gems</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(220 70% 70%);" id="build-cost-gems">Free</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--gold) / 0.06);border:1px solid hsl(var(--gold) / 0.2);">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">⚡</span>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">XP Reward</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(var(--gold));" id="build-xp">+200 XP</span>
+                </div>
+            </div>
+
+            <p class="text-xs leading-relaxed" style="color:hsl(var(--muted-foreground));">
+                Building this silo will permanently occupy <strong id="build-slot-name-inline">Slot</strong>.
+                You can upgrade it up to <strong>Level 5 (8,000 t)</strong> later.
+            </p>
+        </div>
+
+        {# Footer #}
+        <div class="flex items-center justify-end gap-3 px-6 py-4" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeBuildModal()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-muted"
+                    style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">Cancel</button>
+            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110"
+                    style="background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Confirm Build
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ── Upgrade Modal ── #}
+<div id="upgrade-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-mid)/0.06);">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">⬆️</span>
+                <div>
+                    <h3 class="font-black text-base" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Upgrade Silo</h3>
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));" id="upgrade-silo-label">Silo —</p>
+                </div>
+            </div>
+            <button onclick="closeUpgradeModal()" class="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-muted"
+                    style="color:hsl(var(--muted-foreground));">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Body #}
+        <div class="px-6 py-5 flex flex-col gap-5">
+
+            {# Before → After #}
+            <div class="flex items-center gap-3">
+                <div class="flex-1 rounded-xl p-3 text-center" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <p class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:hsl(var(--muted-foreground));">Current</p>
+                    <p class="text-sm font-black" style="color:hsl(var(--foreground));" id="upgrade-from-label">Lv. —</p>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+                <div class="flex-1 rounded-xl p-3 text-center" style="background:hsl(var(--green-mid)/0.1);border:1px solid hsl(var(--green-mid)/0.35);">
+                    <p class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:hsl(var(--green-mid));">Upgrade to</p>
+                    <p class="text-sm font-black" style="color:hsl(var(--foreground));" id="upgrade-to-label">Lv. —</p>
+                </div>
+            </div>
+
+            {# Capacity gain #}
+            <div class="flex items-center justify-center gap-2 rounded-xl p-3"
+                 style="background:hsl(var(--green-mid)/0.06);border:1px solid hsl(var(--green-mid)/0.2);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span class="text-sm font-bold" style="color:hsl(var(--foreground));">New capacity: <span id="upgrade-capacity" class="font-black" style="color:hsl(var(--green-mid));">— t</span></span>
+            </div>
+
+            {# Cost summary #}
+            <div class="flex flex-col gap-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Upgrade Cost</p>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--gold)/0.08);border:1px solid hsl(var(--gold)/0.25);">
+                    <div class="flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Money</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(var(--gold));" id="upgrade-cost-money">$—</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.25);">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">💎</span>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Gems</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(220 70% 70%);" id="upgrade-cost-gems">—</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--gold) / 0.06);border:1px solid hsl(var(--gold) / 0.2);">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">⚡</span>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">XP Reward</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(var(--gold));" id="upgrade-xp">—</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <div class="flex items-center gap-2">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Build Time</span>
+                    </div>
+                    <span class="text-base font-black" style="color:hsl(var(--muted-foreground));" id="upgrade-duration">—</span>
+                </div>
+            </div>
+        </div>
+
+        {# Footer #}
+        <div class="flex items-center justify-end gap-3 px-6 py-4" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeUpgradeModal()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-muted"
+                    style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">Cancel</button>
+            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                Confirm Upgrade
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ── Speed-up Modal ── #}
+<div id="speedup-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4"
+             style="border-bottom:1px solid hsl(var(--border));background:linear-gradient(135deg,hsl(220 70% 55% / 0.1),hsl(270 70% 60% / 0.1));">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center h-10 w-10 rounded-full text-xl"
+                      style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.2),hsl(270 70% 60% / 0.2));">💎</span>
+                <div>
+                    <h3 class="font-black text-base" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Speed Up Construction</h3>
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));" id="speedup-silo-label">Silo —</p>
+                </div>
+            </div>
+            <button onclick="closeSpeedUpModal()" class="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-muted"
+                    style="color:hsl(var(--muted-foreground));">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Body #}
+        <div class="px-6 py-5 flex flex-col gap-5">
+
+            {# Time remaining block #}
+            <div class="flex items-center gap-4 rounded-xl p-4" style="background:hsl(38 92% 50% / 0.08);border:1px solid hsl(38 92% 50% / 0.3);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(38 92% 50%);shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider" style="color:hsl(38 92% 50%);">Time remaining</p>
+                    <p class="text-2xl font-black tabular-nums" style="color:hsl(var(--foreground));" id="speedup-countdown">—</p>
+                    <p class="text-xs mt-0.5" style="color:hsl(var(--muted-foreground));">Upgrading to <span id="speedup-target-label" class="font-bold">—</span></p>
+                </div>
+            </div>
+
+            {# Gem tiers #}
+            <div class="flex flex-col gap-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Choose how much to speed up</p>
+
+                <button onclick="selectSpeedTier(this, 25, '1 hour')"
+                        class="speed-tier-btn flex items-center justify-between rounded-xl px-4 py-3 transition-all hover:brightness-110"
+                        style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">💎</span>
+                        <div class="text-left">
+                            <p class="text-sm font-black" style="color:hsl(var(--foreground));">25 gems</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Skip 1 hour of build time</p>
+                        </div>
+                    </div>
+                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0"
+                         style="border-color:hsl(220 70% 55%);" data-check>
+                    </div>
+                </button>
+
+                <button onclick="selectSpeedTier(this, 60, '4 hours')"
+                        class="speed-tier-btn flex items-center justify-between rounded-xl px-4 py-3 transition-all hover:brightness-110"
+                        style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">💎</span>
+                        <div class="text-left">
+                            <p class="text-sm font-black" style="color:hsl(var(--foreground));">60 gems</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Skip 4 hours of build time</p>
+                        </div>
+                    </div>
+                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0"
+                         style="border-color:hsl(220 70% 55%);" data-check>
+                    </div>
+                </button>
+
+                <button onclick="selectSpeedTier(this, 150, '12 hours')"
+                        class="speed-tier-btn flex items-center justify-between rounded-xl px-4 py-3 transition-all hover:brightness-110"
+                        style="background:hsl(220 70% 55% / 0.08);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">💎</span>
+                        <div class="text-left">
+                            <p class="text-sm font-black" style="color:hsl(var(--foreground));">150 gems</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Skip 12 hours of build time</p>
+                        </div>
+                    </div>
+                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0"
+                         style="border-color:hsl(220 70% 55%);" data-check>
+                    </div>
+                </button>
+
+                <button onclick="selectSpeedTier(this, -1, 'all')"
+                        class="speed-tier-btn flex items-center justify-between rounded-xl px-4 py-3 transition-all hover:brightness-110"
+                        style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));border:1px solid hsl(270 70% 60% / 0.4);">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">✨</span>
+                        <div class="text-left">
+                            <p class="text-sm font-black" style="color:hsl(var(--foreground));">Finish instantly</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">
+                                Use <span id="speedup-instant-cost" class="font-black" style="color:hsl(220 70% 70%);">…</span> gems to complete now
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0"
+                         style="border-color:hsl(270 70% 60%);" data-check>
+                    </div>
+                </button>
+            </div>
+
+            {# Your balance #}
+            <div class="flex items-center justify-between text-sm rounded-xl px-4 py-3"
+                 style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <span class="font-medium" style="color:hsl(var(--muted-foreground));">Your gem balance</span>
+                <span class="font-black" style="color:hsl(220 70% 70%);">💎 850 gems</span>
+            </div>
+        </div>
+
+        {# Footer #}
+        <div class="flex items-center justify-end gap-3 px-6 py-4" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeSpeedUpModal()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-muted"
+                    style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">Cancel</button>
+            <button id="speedup-confirm-btn"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:brightness-110 opacity-50 cursor-not-allowed"
+                    style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;" disabled>
+                <span class="text-base">💎</span>
+                <span id="speedup-confirm-label">Select an option</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes pulse-bar {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.65; }
+}
+@keyframes spin-gear {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+.silo-building-spin {
+    display: inline-block;
+    animation: spin-gear 3s linear infinite;
+}
+</style>
+
+<script>
+(function () {
+
+    /* ── Build modal ── */
+    window.openBuildModal = function (id, name, costMoney, capacity, xp) {
+        document.getElementById('build-slot-label').textContent       = name;
+        document.getElementById('build-slot-name-inline').textContent = name;
+        document.getElementById('build-capacity').textContent         = capacity.toLocaleString() + ' t';
+        document.getElementById('build-cost-money').textContent       = '$' + costMoney.toLocaleString();
+        document.getElementById('build-cost-gems').textContent        = 'Free';
+        document.getElementById('build-xp').textContent              = '+' + (xp || 0).toLocaleString() + ' XP';
+        document.getElementById('build-modal').classList.remove('hidden');
+    };
+    window.closeBuildModal = function () {
+        document.getElementById('build-modal').classList.add('hidden');
+    };
+
+    /* ── Upgrade modal ── */
+    window.openUpgradeModal = function (id, name, fromLvl, toLvl, toLvlLabel, costMoney, costGems, capacity, xp, duration) {
+        document.getElementById('upgrade-silo-label').textContent  = name;
+        document.getElementById('upgrade-from-label').textContent  = 'Lv. ' + fromLvl;
+        document.getElementById('upgrade-to-label').textContent    = 'Lv. ' + toLvl + ' — ' + toLvlLabel;
+        document.getElementById('upgrade-capacity').textContent    = capacity.toLocaleString() + ' t';
+        document.getElementById('upgrade-cost-money').textContent  = '$' + costMoney.toLocaleString();
+        document.getElementById('upgrade-cost-gems').textContent   = costGems > 0 ? costGems + ' gems' : 'Free';
+        document.getElementById('upgrade-xp').textContent         = '+' + (xp || 0).toLocaleString() + ' XP';
+        document.getElementById('upgrade-duration').textContent    = duration || '—';
+        document.getElementById('upgrade-modal').classList.remove('hidden');
+    };
+    window.closeUpgradeModal = function () {
+        document.getElementById('upgrade-modal').classList.add('hidden');
+    };
+
+    /* ── Countdown & progress bars ── */
+    var durationSeconds = { '4h': 14400, '12h': 43200, '24h': 86400, '3d': 259200 };
+
+    /* 1 gem per 5 minutes remaining, rounded up */
+    function gemsForInstant(finishTs) {
+        var now  = Math.floor(Date.now() / 1000);
+        var left = Math.max(0, finishTs - now);
+        return Math.ceil(left / 300);
+    }
+
+    function updateInstantCostDisplay() {
+        var modal  = document.getElementById('speedup-modal');
+        var costEl = document.getElementById('speedup-instant-cost');
+        if (!costEl) return;
+        var finish = parseInt(modal.dataset.finish || '0', 10);
+        var cost   = finish ? gemsForInstant(finish) : 0;
+        costEl.textContent = cost;
+
+        /* if the instant tier is already selected, keep the confirm button label fresh */
+        var lbl = document.getElementById('speedup-confirm-label');
+        if (lbl.dataset.instant === 'true') {
+            lbl.textContent = 'Finish now — 💎 ' + cost + ' gems';
+        }
+    }
+
+    function formatTimeLeft(sec) {
+        if (sec <= 0) return 'Ready!';
+        var d = Math.floor(sec / 86400);
+        var h = Math.floor((sec % 86400) / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        var s = sec % 60;
+        if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+        if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+        return m + 'm ' + s + 's';
+    }
+
+    function tickCountdowns() {
+        var now = Math.floor(Date.now() / 1000);
+
+        document.querySelectorAll('.silo-countdown').forEach(function (el) {
+            var finish = parseInt(el.dataset.finish, 10);
+            var left   = finish - now;
+            el.textContent = left > 0 ? formatTimeLeft(left) : 'Ready! 🎉';
+            el.style.color = left <= 0 ? 'hsl(var(--green-mid))' : 'hsl(38 92% 50%)';
+        });
+
+        document.querySelectorAll('.silo-progress-bar').forEach(function (bar) {
+            var finish   = parseInt(bar.dataset.finish, 10);
+            var durKey   = bar.dataset.duration;
+            var totalSec = durationSeconds[durKey] || 1;
+            var left     = Math.max(0, finish - now);
+            var elapsed  = totalSec - left;
+            var pct      = Math.min(100, Math.round((elapsed / totalSec) * 100));
+            bar.style.width = pct + '%';
+        });
+
+        /* sync speedup modal if open */
+        var su = document.getElementById('speedup-modal');
+        if (!su.classList.contains('hidden')) {
+            var suEl     = document.getElementById('speedup-countdown');
+            var suFinish = parseInt(su.dataset.finish || '0', 10);
+            if (suFinish) suEl.textContent = formatTimeLeft(Math.max(0, suFinish - now));
+            updateInstantCostDisplay();
+        }
+    }
+    tickCountdowns();
+    setInterval(tickCountdowns, 1000);
+
+    /* ── Speed-up modal ── */
+    window.openSpeedUpModal = function (id, name, finish, toLvl, toLvlLabel) {
+        var modal = document.getElementById('speedup-modal');
+        modal.dataset.finish = finish;
+        document.getElementById('speedup-silo-label').textContent   = name;
+        document.getElementById('speedup-target-label').textContent = 'Lv. ' + toLvl + ' — ' + toLvlLabel;
+
+        /* reset tiers */
+        document.querySelectorAll('.speed-tier-btn').forEach(function (b) {
+            b.style.outline = 'none';
+            var check = b.querySelector('[data-check]');
+            check.style.background = 'transparent';
+            check.innerHTML        = '';
+        });
+
+        var confirmBtn = document.getElementById('speedup-confirm-btn');
+        var lbl        = document.getElementById('speedup-confirm-label');
+        confirmBtn.disabled      = true;
+        confirmBtn.style.opacity = '0.5';
+        confirmBtn.style.cursor  = 'not-allowed';
+        lbl.textContent          = 'Select an option';
+        lbl.dataset.instant      = 'false';
+
+        modal.classList.remove('hidden');
+        updateInstantCostDisplay();
+        tickCountdowns();
+    };
+
+    window.closeSpeedUpModal = function () {
+        document.getElementById('speedup-modal').classList.add('hidden');
+    };
+
+    window.selectSpeedTier = function (btn, gems, label) {
+        /* -1 signals "instant finish" — cost is calculated dynamically */
+        var isInstant = (label === 'all');
+
+        document.querySelectorAll('.speed-tier-btn').forEach(function (b) {
+            b.style.outline = 'none';
+            var check = b.querySelector('[data-check]');
+            check.style.background = 'transparent';
+            check.innerHTML        = '';
+        });
+        btn.style.outline = '2px solid hsl(270 70% 60%)';
+        var check = btn.querySelector('[data-check]');
+        check.style.background = 'hsl(270 70% 60%)';
+        check.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        var confirmBtn = document.getElementById('speedup-confirm-btn');
+        var lbl        = document.getElementById('speedup-confirm-label');
+        confirmBtn.disabled      = false;
+        confirmBtn.style.opacity = '1';
+        confirmBtn.style.cursor  = 'pointer';
+
+        if (isInstant) {
+            var finish    = parseInt(document.getElementById('speedup-modal').dataset.finish || '0', 10);
+            var cost      = finish ? gemsForInstant(finish) : 0;
+            lbl.textContent     = 'Finish now — 💎 ' + cost + ' gems';
+            lbl.dataset.instant = 'true';
+        } else {
+            lbl.textContent     = 'Use ' + gems + ' gems — skip ' + label;
+            lbl.dataset.instant = 'false';
+        }
+    };
+
+    /* close modals on backdrop click */
+    ['build-modal', 'upgrade-modal', 'speedup-modal'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function (e) {
+            if (e.target === this) {
+                if (id === 'build-modal')    window.closeBuildModal();
+                else if (id === 'upgrade-modal') window.closeUpgradeModal();
+                else window.closeSpeedUpModal();
+            }
+        });
+    });
+
+    /* ── Mobile nav ── */
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    /* ── Desktop dropdowns ── */
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+
+})();
+</script>
+
+{% endblock %}
+

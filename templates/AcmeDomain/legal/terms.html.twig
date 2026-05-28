@@ -1,0 +1,277 @@
+{% extends 'base.html.twig' %}
+{% block title %}Terms & Conditions — Farm Manager{% endblock %}
+{% block body %}
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Roadmap',     href: path('blog'),      children: [] },
+] %}
+{% set sections = [
+    {
+        title: 'Acceptance of Terms',
+        content: 'By accessing or playing Farm Manager (the "Game"), you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you may not access the Game. These terms apply to all visitors, users and players of the Game.'
+    },
+    {
+        title: 'Game Account',
+        content: 'You must create an account to play Farm Manager. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorised use of your account. Farm Manager reserves the right to terminate accounts at its discretion.'
+    },
+    {
+        title: 'In-Game Currency & Gems',
+        content: 'Farm Manager uses two in-game currencies: Coins (earned through gameplay) and Gems (purchasable or earnable through seasonal challenges and leaderboard prizes). All purchases of Gems are final and non-refundable unless required by applicable law. In-game currencies and items have no real-world monetary value and cannot be exchanged for real money.'
+    },
+    {
+        title: 'Virtual Items & Ownership',
+        content: 'All virtual items, tools, fields, drivers and other in-game assets remain the property of Farm Manager at all times. You are granted a limited, non-transferable, revocable licence to use these items within the Game. We reserve the right to modify, remove or rebalance any virtual item at any time.'
+    },
+    {
+        title: 'Prohibited Conduct',
+        content: 'You agree not to: use cheats, exploits, automation software, bots or hacks; disrupt or interfere with servers or networks; harass, threaten or impersonate other players; attempt to gain unauthorised access to any part of the Game; sell or transfer your account to another person; engage in any conduct that violates applicable laws.'
+    },
+    {
+        title: 'Intellectual Property',
+        content: 'All content in Farm Manager, including graphics, artwork, music, text and software, is the exclusive property of Farm Manager or its licensors and is protected by copyright, trademark and other intellectual property laws. You may not copy, modify, distribute or create derivative works without our express written permission.'
+    },
+    {
+        title: 'Updates & Changes to the Game',
+        content: 'Farm Manager is a live game. We regularly release updates, patches and new content. We reserve the right to change, suspend or discontinue any aspect of the Game at any time, including the availability of any feature or content, without notice or liability.'
+    },
+    {
+        title: 'Disclaimer of Warranties',
+        content: 'The Game is provided on an "as is" and "as available" basis without warranties of any kind, either express or implied. Farm Manager does not warrant that the Game will be uninterrupted, error-free or free of viruses or other harmful components.'
+    },
+    {
+        title: 'Limitation of Liability',
+        content: 'To the maximum extent permitted by law, Farm Manager shall not be liable for any indirect, incidental, special, consequential or punitive damages, including loss of profits, data or goodwill, arising from your use of or inability to use the Game, even if advised of the possibility of such damages.'
+    },
+    {
+        title: 'Governing Law',
+        content: 'These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which Farm Manager is incorporated, without regard to its conflict of law provisions. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts of that jurisdiction.'
+    },
+    {
+        title: 'Changes to Terms',
+        content: 'We reserve the right to modify these Terms at any time. We will notify players of material changes via in-game notification or email. Your continued use of the Game after any changes constitutes your acceptance of the new Terms.'
+    },
+    {
+        title: 'Contact Us',
+        content: 'If you have questions about these Terms and Conditions, please contact our support team via the in-game Help Centre or at legal@farmmanager.game.'
+    },
+] %}
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span><span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg" style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0" style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-10">
+        <div class="flex flex-col lg:flex-row gap-10">
+            {# ── Sidebar TOC ── #}
+            <aside class="lg:w-64 shrink-0">
+                <div class="sticky top-24 rounded-2xl border p-5 space-y-1" style="background:hsl(var(--card));border-color:hsl(var(--border));">
+                    <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color:hsl(var(--muted-foreground));">On this page</p>
+                    {% for section in sections %}
+                    <a href="#section-{{ loop.index }}"
+                       class="block text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted truncate"
+                       style="color:hsl(var(--foreground));">{{ section.title }}</a>
+                    {% endfor %}
+                    <div class="pt-3 mt-3 space-y-1.5" style="border-top:1px solid hsl(var(--border));">
+                        <a href="{{ path('privacy') }}" class="flex items-center gap-2 text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted" style="color:hsl(var(--muted-foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Privacy Policy
+                        </a>
+                        <a href="{{ path('faq') }}" class="flex items-center gap-2 text-sm font-medium py-1.5 px-2 rounded-lg transition-colors hover:bg-muted" style="color:hsl(var(--muted-foreground));">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            FAQ
+                        </a>
+                    </div>
+                </div>
+            </aside>
+            {# ── Content ── #}
+            <article class="flex-1 min-w-0">
+                {# Page header #}
+                <div class="mb-8 pb-6" style="border-bottom:2px solid hsl(var(--border));">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4"
+                         style="background:hsl(var(--green-mid)/0.1);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.25);">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Legal
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black mb-2" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Terms &amp; Conditions</h1>
+                    <p class="text-sm" style="color:hsl(var(--muted-foreground));">Last updated: <strong style="color:hsl(var(--foreground));">February 22, 2026</strong> · Effective immediately</p>
+                    <p class="text-sm mt-3 leading-relaxed" style="color:hsl(var(--muted-foreground));">
+                        Please read these Terms and Conditions carefully before playing Farm Manager. By creating an account or accessing the game, you agree to be bound by these terms.
+                    </p>
+                </div>
+                {# Sections #}
+                <div class="space-y-8">
+                    {% for section in sections %}
+                    <section id="section-{{ loop.index }}" class="scroll-mt-24">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black"
+                                  style="background:hsl(var(--green-mid)/0.1);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.2);">{{ loop.index }}</span>
+                            <h2 class="text-lg sm:text-xl font-black pt-0.5" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ section.title }}</h2>
+                        </div>
+                        <p class="text-base leading-relaxed pl-10" style="color:hsl(var(--foreground) / 0.8);">{{ section.content }}</p>
+                    </section>
+                    {% if not loop.last %}
+                    <div style="border-top:1px solid hsl(var(--border));"></div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {# Footer note #}
+                <div class="mt-10 pt-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between" style="border-top:2px solid hsl(var(--border));">
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));">© 2026 Farm Manager. All rights reserved.</p>
+                    <div class="flex gap-4 text-sm font-semibold">
+                        <a href="{{ path('privacy') }}" class="transition-colors hover:underline" style="color:hsl(var(--green-mid));">Privacy Policy</a>
+                        <a href="{{ path('faq') }}"     class="transition-colors hover:underline" style="color:hsl(var(--green-mid));">FAQ</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+</div>
+<script>
+(function () {
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) { e.stopPropagation(); userMenu.classList.toggle('hidden'); });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { if (m !== menu) m.classList.add('hidden'); });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+    {# Highlight active TOC item on scroll #}
+    var tocLinks = document.querySelectorAll('aside a[href^="#"]');
+    var sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', function () {
+        var current = '';
+        sections.forEach(function (s) {
+            if (window.scrollY >= s.offsetTop - 120) current = s.id;
+        });
+        tocLinks.forEach(function (a) {
+            var active = a.getAttribute('href') === '#' + current;
+            a.style.background = active ? 'hsl(var(--green-mid)/0.1)' : '';
+            a.style.color = active ? 'hsl(var(--green-mid))' : 'hsl(var(--foreground))';
+            a.style.fontWeight = active ? '700' : '';
+        });
+    });
+})();
+</script>
+{% endblock %}

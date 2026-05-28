@@ -1,0 +1,492 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contracts — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{% set all_contracts = [
+    { id: 'C-001', tool: 'John Deere 8R 410',      image: 'images/tractor.webp',    category: 'tractor',   driver: 'Erik Svensson',   driver_initials: 'ES', attachment: '4-Bottom Plow',       attachment_initials: 'PL', action: 'Plowing',            status: 'active',    location: 'Field #3 — North Ridge',    field: 'North Ridge',    started: '2026-02-10', payout: 4200,  progress: 68 },
+    { id: 'C-002', tool: 'Claas Lexion 770',        image: null,                     category: 'harvester', driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Wheat',   status: 'active',    location: 'Field #1 — Sunrise Meadow', field: 'Sunrise Meadow', started: '2026-02-12', payout: 7800,  progress: 45 },
+    { id: 'C-003', tool: 'Fendt 942 Vario',         image: 'images/tractor.webp',    category: 'tractor',   driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Krampe Bandit 750',   attachment_initials: 'KB', action: 'Transporting Grain',  status: 'paused',    location: 'Road to Silo B',            field: 'Old Oak Pasture',started: '2026-02-08', payout: 3100,  progress: 30 },
+    { id: 'C-004', tool: 'Case IH Magnum 380',      image: 'images/tractor.webp',    category: 'tractor',   driver: 'Anna Müller',     driver_initials: 'AM', attachment: null,                  attachment_initials: null,  action: 'Cultivating',        status: 'completed', location: 'Field #5 — Hilltop',        field: 'Hilltop Plateau',started: '2026-01-28', payout: 2900,  progress: 100 },
+    { id: 'C-005', tool: 'New Holland T7.315',      image: 'images/tractor.webp',    category: 'tractor',   driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   attachment_initials: 'LD', action: 'Ploughing',          status: 'active',    location: 'Field #7 — Sandy Flats',    field: 'Sandy Flats',    started: '2026-02-15', payout: 3600,  progress: 20 },
+    { id: 'C-006', tool: 'Claas Xerion 5000',       image: 'images/tractor.webp',    category: 'tractor',   driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Horsch Joker 12 RT',  attachment_initials: 'HJ', action: 'Stubble Tillage',    status: 'active',    location: 'Field #9 — Golden Plains',  field: 'Golden Plains',  started: '2026-02-14', payout: 9200,  progress: 55 },
+    { id: 'C-007', tool: 'Valtra T254 Versu',       image: 'images/tractor.webp',    category: 'tractor',   driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Amazone Cayena 6001', attachment_initials: 'AC', action: 'Seeding',            status: 'completed', location: 'Field #2 — North Ridge',    field: 'North Ridge',    started: '2026-01-20', payout: 5500,  progress: 100 },
+    { id: 'C-008', tool: 'John Deere X9 1100',      image: null,                     category: 'harvester', driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Barley',  status: 'completed', location: 'Field #4 — River Bend East',field: 'River Bend East',started: '2026-01-15', payout: 8400,  progress: 100 },
+    { id: 'C-009', tool: 'Fendt Ideal 10T',         image: null,                     category: 'harvester', driver: 'Erik Svensson',   driver_initials: 'ES', attachment: null,                  attachment_initials: null,  action: 'Harvesting Canola',  status: 'paused',    location: 'Field #3 — Hilltop Plateau',field: 'Hilltop Plateau',started: '2026-02-05', payout: 6700,  progress: 40 },
+    { id: 'C-010', tool: 'Case IH Axial-Flow 9250', image: null,                     category: 'harvester', driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Harvesting Corn',    status: 'active',    location: 'Field #6 — Amber Fields',   field: 'Amber Fields',   started: '2026-02-17', payout: 7100,  progress: 12 },
+    { id: 'C-011', tool: 'Krone BigBaler 1290',     image: null,                     category: 'attachment',driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  attachment_initials: null,  action: 'Baling Straw',       status: 'active',    location: 'Field #1 — Sunrise Meadow', field: 'Sunrise Meadow', started: '2026-02-18', payout: 2200,  progress: 8  },
+    { id: 'C-012', tool: 'Kuhn FC 3525 F',          image: null,                     category: 'attachment',driver: 'Anna Müller',     driver_initials: 'AM', attachment: null,                  attachment_initials: null,  action: 'Mowing Grass',       status: 'completed', location: 'Field #6 — Old Oak Pasture', field: 'Old Oak Pasture',started: '2026-01-10', payout: 1800,  progress: 100 },
+    { id: 'C-013', tool: 'New Holland CR10.90',     image: null,                     category: 'harvester', driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Wheat',   status: 'paused',    location: 'Field #8 — Misty Hollow',   field: 'Misty Hollow',   started: '2026-02-03', payout: 8900,  progress: 60 },
+    { id: 'C-014', tool: 'Väderstad Rapid 600S',    image: null,                     category: 'attachment',driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Seeding Rye',        status: 'completed', location: 'Field #11 — Frosty Acres',  field: 'Frosty Acres',   started: '2026-01-05', payout: 4100,  progress: 100 },
+    { id: 'C-015', tool: 'Krampe Bandit 980',       image: null,                     category: 'trailer',   driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  attachment_initials: null,  action: 'Grain Transport',    status: 'active',    location: 'Road to Silo A',            field: 'Golden Plains',  started: '2026-02-19', payout: 3300,  progress: 5  },
+    { id: 'C-016', tool: 'John Deere 8R 410',       image: 'images/tractor.webp',    category: 'tractor',   driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Horsch Joker 12 RT',  attachment_initials: 'HJ', action: 'Stubble Tillage',    status: 'completed', location: 'Field #10 — Copper Creek',  field: 'Copper Creek',   started: '2026-01-22', payout: 5000,  progress: 100 },
+    { id: 'C-017', tool: 'Fendt 942 Vario',         image: 'images/tractor.webp',    category: 'tractor',   driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   attachment_initials: 'LD', action: 'Deep Ploughing',     status: 'active',    location: 'Field #5 — Blacksoil Basin',field: 'Blacksoil Basin',started: '2026-02-16', payout: 6200,  progress: 33 },
+    { id: 'C-018', tool: 'Joskin Drakkar 8600',     image: null,                     category: 'trailer',   driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Slurry Transport',   status: 'paused',    location: 'Road to Field #9',          field: 'Golden Plains',  started: '2026-02-01', payout: 2600,  progress: 50 },
+    { id: 'C-019', tool: 'Claas Lexion 8900',       image: null,                     category: 'harvester', driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Soy',     status: 'active',    location: 'Field #4 — River Bend East',field: 'River Bend East',started: '2026-02-20', payout: 9800,  progress: 3  },
+    { id: 'C-020', tool: 'Case IH Magnum 380',      image: 'images/tractor.webp',    category: 'tractor',   driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Amazone Cayena 6001', attachment_initials: 'AC', action: 'Precision Seeding',  status: 'completed', location: 'Field #12 — Sunflower Strip',field: 'Sunflower Strip',started: '2026-01-30', payout: 4800,  progress: 100 },
+] %}
+
+{% set per_page    = 12 %}
+{% set total       = all_contracts|length %}
+{% set total_pages = (total / per_page)|round(0, 'ceil') %}
+{% set page        = current_page > total_pages ? total_pages : current_page %}
+{% set offset      = (page - 1) * per_page %}
+{% set contracts   = all_contracts|slice(offset, per_page) %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Contracts' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Contracts' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg" style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0" style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Contracts</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">
+                    <span id="contract-count">{{ contracts|length }}</span> shown —
+                    <strong style="color:hsl(var(--green-mid));">{{ all_contracts|filter(c => c.status == 'active')|length }} active</strong>,
+                    <strong style="color:hsl(var(--gold));">{{ all_contracts|filter(c => c.status == 'paused')|length }} paused</strong>,
+                    <strong style="color:hsl(var(--muted-foreground));">{{ all_contracts|filter(c => c.status == 'completed')|length }} completed</strong>
+                </p>
+            </div>
+        </div>
+
+        {# ── Filter toolbar ── #}
+        <div class="rounded-2xl p-4 flex flex-col gap-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+            {# Search #}
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="contract-search"
+                       placeholder="Search by tool, driver or field…"
+                       oninput="applyContractFilters()"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Status filter #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Status</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-status="all" onclick="setStatusFilter('all')"
+                            class="status-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">All</button>
+                    <button data-status="active" onclick="setStatusFilter('active')"
+                            class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span class="h-2 w-2 rounded-full" style="background:hsl(var(--green-mid));"></span> Active
+                    </button>
+                    <button data-status="paused" onclick="setStatusFilter('paused')"
+                            class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span class="h-2 w-2 rounded-full" style="background:hsl(var(--gold));"></span> Paused
+                    </button>
+                    <button data-status="completed" onclick="setStatusFilter('completed')"
+                            class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span class="h-2 w-2 rounded-full" style="background:hsl(var(--muted-foreground));"></span> Completed
+                    </button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Category filter #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Category</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-category="all" onclick="setCategoryFilter('all')"
+                            class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">All</button>
+                    <button data-category="tractor" onclick="setCategoryFilter('tractor')"
+                            class="cat-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">🚜 Tractors</button>
+                    <button data-category="harvester" onclick="setCategoryFilter('harvester')"
+                            class="cat-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">🌾 Harvesters</button>
+                    <button data-category="trailer" onclick="setCategoryFilter('trailer')"
+                            class="cat-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">🚛 Trailers</button>
+                    <button data-category="attachment" onclick="setCategoryFilter('attachment')"
+                            class="cat-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">🔩 Attachments</button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Actions #}
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="resetContractFilters()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-[hsl(var(--muted))]"
+                        style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));background:transparent;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+                    Reset
+                </button>
+                <button type="button" onclick="applyContractFilters()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
+                        style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        {# No results #}
+        <div id="no-contracts" class="hidden text-center py-16 space-y-2">
+            <p class="text-4xl">📋</p>
+            <p class="text-lg font-bold" style="color:hsl(var(--foreground));">No contracts found</p>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">Try adjusting your filters or search term.</p>
+        </div>
+
+        {# ── Contracts grid ── #}
+        <div id="contracts-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {% for c in contracts %}
+            {% set status_color = c.status == 'active' ? 'var(--green-mid)' : (c.status == 'paused' ? 'var(--gold)' : 'var(--muted-foreground)') %}
+            {% set status_bg    = c.status == 'active' ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));' : (c.status == 'paused' ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));' : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+
+            <a href="{{ path('contract_detail', { id: c.id }) }}"
+               class="contract-card rounded-2xl border flex flex-col overflow-hidden group"
+               data-status="{{ c.status }}"
+               data-category="{{ c.category }}"
+               data-search="{{ (c.tool ~ ' ' ~ c.driver ~ ' ' ~ c.field ~ ' ' ~ c.action)|lower }}"
+               style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);transition:box-shadow 0.2s ease,transform 0.2s ease;text-decoration:none;">
+
+                {# Card header — tool image #}
+                <div class="relative flex items-center justify-center h-44 overflow-hidden" style="background:linear-gradient(135deg,hsl(var(--muted)) 0%,hsl(var(--border)) 100%);">
+                    {% if c.image %}
+                    <img src="{{ asset(c.image) }}" alt="{{ c.tool }}" class="object-contain" style="max-height:50%;max-width:50%;">
+                    {% endif %}
+
+                    {# Status badge #}
+                    <span class="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full capitalize"
+                          style="{{ status_bg }}">{{ c.status }}</span>
+                </div>
+
+                {# Body #}
+                <div class="flex flex-col flex-1 p-4 gap-3">
+
+                    {# Tool + action #}
+                    <div>
+                        <p class="font-black text-base leading-tight" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ c.tool }}</p>
+                        <p class="text-xs mt-0.5 font-medium" style="color:hsl(var(--muted-foreground));">{{ c.action }}</p>
+                    </div>
+
+                    {# Progress bar #}
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Progress</span>
+                            <span class="text-xs font-black" style="color:hsl({{ status_color }});">{{ c.progress }}%</span>
+                        </div>
+                        <div class="h-1.5 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                            <div class="h-full rounded-full transition-all"
+                                 style="width:{{ c.progress }}%;background:hsl({{ status_color }});"></div>
+                        </div>
+                    </div>
+
+                    {# Driver + Attachment #}
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <div class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                                 style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ c.driver_initials }}</div>
+                            <span class="text-xs font-medium truncate" style="color:hsl(var(--foreground));">{{ c.driver }}</span>
+                        </div>
+                        {% if c.attachment %}
+                        <div class="flex items-center gap-2">
+                            <div class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                                 style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">{{ c.attachment_initials }}</div>
+                            <span class="text-xs font-medium truncate" style="color:hsl(var(--muted-foreground));">{{ c.attachment }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-1"></div>
+
+                    {# Footer — location + payout #}
+                    <div class="flex items-center justify-between gap-2 pt-2" style="border-top:1px solid hsl(var(--border));">
+                        <div class="flex items-center gap-1 text-xs min-w-0" style="color:hsl(var(--muted-foreground));">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span class="truncate">{{ c.location }}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0 font-black text-sm" style="color:hsl(var(--gold));">
+                            ${{ c.payout|number_format(0, '.', ',') }}
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {# ── Pagination ── #}
+        {% if total_pages > 1 %}
+        <nav class="flex items-center justify-center gap-2 pt-4" aria-label="Pagination">
+            {% if page > 1 %}
+            <a href="{{ path('contracts') }}?page={{ page - 1 }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed" style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </span>
+            {% endif %}
+
+            {% for p in 1..total_pages %}
+            {% if p == page %}
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-black" style="background:hsl(var(--green-mid));color:hsl(var(--cream));">{{ p }}</span>
+            {% else %}
+            <a href="{{ path('contracts') }}?page={{ p }}" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">{{ p }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <a href="{{ path('contracts') }}?page={{ page + 1 }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed" style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </main>
+</div>
+
+<script>
+var activeStatus   = 'all';
+var activeCategory = 'all';
+
+function setStatusFilter(val) {
+    activeStatus = val;
+    document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+        var on = btn.dataset.status === val;
+        btn.style.background = on ? 'hsl(var(--green-mid))' : 'hsl(var(--muted))';
+        btn.style.color      = on ? 'hsl(var(--cream))'     : 'hsl(var(--foreground))';
+        btn.style.border     = on ? 'none' : '1px solid hsl(var(--border))';
+    });
+    applyContractFilters();
+}
+
+function setCategoryFilter(val) {
+    activeCategory = val;
+    document.querySelectorAll('.cat-filter-btn').forEach(function (btn) {
+        var on = btn.dataset.category === val;
+        btn.style.background = on ? 'hsl(var(--green-mid))' : 'hsl(var(--muted))';
+        btn.style.color      = on ? 'hsl(var(--cream))'     : 'hsl(var(--foreground))';
+        btn.style.border     = on ? 'none' : '1px solid hsl(var(--border))';
+    });
+    applyContractFilters();
+}
+
+function resetContractFilters() {
+    document.getElementById('contract-search').value = '';
+    setStatusFilter('all');
+    setCategoryFilter('all');
+}
+
+function applyContractFilters() {
+    var q     = document.getElementById('contract-search').value.toLowerCase();
+    var cards = document.querySelectorAll('.contract-card');
+    var shown = 0;
+    cards.forEach(function (card) {
+        var statusOk   = activeStatus   === 'all' || card.dataset.status   === activeStatus;
+        var categoryOk = activeCategory === 'all' || card.dataset.category === activeCategory;
+        var searchOk   = !q || card.dataset.search.includes(q);
+        var visible    = statusOk && categoryOk && searchOk;
+        card.style.display = visible ? '' : 'none';
+        if (visible) shown++;
+    });
+    document.getElementById('contract-count').textContent = shown;
+    document.getElementById('no-contracts').classList.toggle('hidden', shown > 0);
+    document.getElementById('contracts-grid').classList.toggle('hidden', shown === 0);
+}
+
+(function () {
+    document.querySelectorAll('.contract-card').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            card.style.boxShadow = '0 10px 32px -4px hsl(25 55% 14% / 0.22)';
+            card.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function () {
+            card.style.boxShadow = 'var(--shadow-card)';
+            card.style.transform = '';
+        });
+    });
+
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+})();
+</script>
+
+{% endblock %}
+

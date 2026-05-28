@@ -1,0 +1,559 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Showroom — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'), children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Drivers',     href: path('drivers'),     children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{% set categories = [
+    { key: 'tractors',    label: 'Tractors'    },
+    { key: 'harvesters',  label: 'Harvesters'  },
+    { key: 'attachments', label: 'Attachments' },
+    { key: 'trailers',    label: 'Trailers'    },
+] %}
+
+{% set active_category = app.request.query.get('category', 'tractors') %}
+
+{% set all_tools = {
+    tractors: [
+        { slug: 'john-deere-8r-410',   name: 'John Deere 8R 410',    brand: 'John Deere',  price: 485000, gems: null,  hp: 410, condition: 'New',    badge: 'Best Seller', badge_color: 'green',  icon: '🚜', image: 'images/tractor.webp', desc: 'Flagship row-crop tractor with IVT transmission and CommandPro interface.' },
+        { slug: 'fendt-942-vario',      name: 'Fendt 942 Vario',      brand: 'Fendt',       price: 512000, gems: 120,   hp: 421, condition: 'New',    badge: 'Premium',     badge_color: 'gold',   icon: '🚜', image: 'images/tractor.webp', desc: 'The benchmark in tractor technology — stepless Vario drive with full automation.' },
+        { slug: 'case-ih-magnum-380',   name: 'Case IH Magnum 380',   brand: 'Case IH',     price: 398000, gems: null,  hp: 380, condition: 'New',    badge: null,          badge_color: null,     icon: '🚜', image: 'images/tractor.webp', desc: 'Powerful row-crop performance with AFS Connect precision farming integration.' },
+        { slug: 'claas-xerion-5000',    name: 'Claas Xerion 5000',    brand: 'Claas',       price: 620000, gems: 250,   hp: 503, condition: 'New',    badge: 'Limited',     badge_color: 'gold',   icon: '🚜', image: 'images/tractor.webp', desc: 'Top-of-the-line 4-wheel steer powerhouse for the most demanding field work.' },
+        { slug: 'valtra-t254-versu',    name: 'Valtra T254 Versu',    brand: 'Valtra',      price: 215000, gems: null,  hp: 255, condition: 'Used',   badge: 'Used',        badge_color: 'muted',  icon: '🚜', image: 'images/tractor.webp', desc: 'Finnish versatility with SmartTouch armrest and 5-speed powershift.' },
+        { slug: 'new-holland-t7-315',   name: 'New Holland T7.315',   brand: 'New Holland', price: 289000, gems: null,  hp: 315, condition: 'New',    badge: null,          badge_color: null,     icon: '🚜', image: 'images/tractor.webp', desc: 'Efficient, connected and comfortable — PLM Intelligence ready out of the box.' },
+    ],
+    harvesters: [
+        { slug: 'claas-lexion-8900',       name: 'Claas Lexion 8900',       brand: 'Claas',       price: 890000, gems: null,  capacity: '18 000 l', condition: 'New',    badge: 'Best Seller', badge_color: 'green', icon: '🌾', desc: 'World record holder — Terra Trac undercarriage and CEMOS automatic optimisation.' },
+        { slug: 'john-deere-x9-1100',      name: 'John Deere X9 1100',      brand: 'John Deere',  price: 810000, gems: 180,   capacity: '17 500 l', condition: 'New',    badge: 'Premium',     badge_color: 'gold',  icon: '🌾', desc: 'X-Series with twin-rotor separation and HarvestSmart yield automation.' },
+        { slug: 'case-ih-axial-flow-9250', name: 'Case IH Axial-Flow 9250', brand: 'Case IH',     price: 765000, gems: null,  capacity: '16 800 l', condition: 'New',    badge: null,          badge_color: null,    icon: '🌾', desc: 'Legendary axial-flow rotor technology for high throughput and grain quality.' },
+        { slug: 'new-holland-cr10-90',     name: 'New Holland CR10.90',     brand: 'New Holland', price: 830000, gems: 200,   capacity: '18 200 l', condition: 'New',    badge: 'Limited',     badge_color: 'gold',  icon: '🌾', desc: 'Twin-rotor PowerPlus with IntelliSense harvest automation system.' },
+        { slug: 'fendt-ideal-10t',         name: 'Fendt Ideal 10T',         brand: 'Fendt',       price: 720000, gems: null,  capacity: '15 500 l', condition: 'Used',   badge: 'Used',        badge_color: 'muted', icon: '🌾', desc: 'Ideal threshing system with all-crop suitability and low fuel consumption.' },
+        { slug: 'deutz-fahr-c9306-ts',     name: 'Deutz-Fahr C9306 TS',    brand: 'Deutz-Fahr',  price: 530000, gems: null,  capacity: '13 000 l', condition: 'Used',   badge: null,          badge_color: null,    icon: '🌾', desc: 'Reliable and efficient conventional cylinder-straw walker harvester.' },
+    ],
+    attachments: [
+        { slug: 'horsch-joker-12-rt',    name: 'Horsch Joker 12 RT',    brand: 'Horsch',    price:  85000, gems: null, width: '12 m',  condition: 'New',    badge: 'Best Seller', badge_color: 'green', icon: '⚙️', desc: 'Disc cultivator for shallow stubble tillage and perfect mixing of residues.' },
+        { slug: 'lemken-diamant-16',     name: 'Lemken Diamant 16',     brand: 'Lemken',    price: 145000, gems: 60,   width: '4 m',   condition: 'New',    badge: null,          badge_color: null,    icon: '⚙️', desc: '5-furrow semi-mounted reversible plough with optimal soil inversion.' },
+        { slug: 'amazone-cayena-6001-c', name: 'Amazone Cayena 6001-C', brand: 'Amazone',   price:  62000, gems: null, width: '6 m',   condition: 'New',    badge: null,          badge_color: null,    icon: '⚙️', desc: 'Air coulter seed drill for precise placement across all soil types.' },
+        { slug: 'kuhn-fc-3525-f',        name: 'Kuhn FC 3525 F',        brand: 'Kuhn',      price:  38000, gems: 45,   width: '3.5 m', condition: 'New',    badge: 'Premium',     badge_color: 'gold',  icon: '⚙️', desc: 'Front-mounted disc mower conditioner for high daily output on grassland.' },
+        { slug: 'vaderstad-rapid-600s',  name: 'Väderstad Rapid 600S',  brand: 'Väderstad', price:  98000, gems: null, width: '6 m',   condition: 'Used',   badge: 'Used',        badge_color: 'muted', icon: '⚙️', desc: 'High-speed disc drill with CrossCutter disc and tramline control.' },
+        { slug: 'krone-bigbaler-1290',   name: 'Krone BigBaler 1290',   brand: 'Krone',     price: 120000, gems: 80,   width: '—',     condition: 'New',    badge: 'Limited',     badge_color: 'gold',  icon: '⚙️', desc: 'High-density square baler producing 120×90 cm bales up to 700 kg.' },
+    ],
+    trailers: [
+        { slug: 'krampe-bandit-980',    name: 'Krampe Bandit 980',     brand: 'Krampe',      price:  72000, gems: null, capacity: '98 000 l', condition: 'New',    badge: 'Best Seller', badge_color: 'green', icon: '🚛', desc: 'High-volume grain trailer with hydraulic half-pipe tailgate and tandem axle.' },
+        { slug: 'joskin-drakkar-8600',  name: 'Joskin Drakkar 8600',   brand: 'Joskin',      price:  88000, gems: null, capacity: '86 000 l', condition: 'New',    badge: null,          badge_color: null,    icon: '🚛', desc: 'Robust tipper trailer with strong chassis and dual-direction tipping.' },
+        { slug: 'fliegl-asw-268',       name: 'Fliegl ASW 268',        brand: 'Fliegl',      price:  54000, gems: null, capacity: '26 800 l', condition: 'New',    badge: null,          badge_color: null,    icon: '🚛', desc: 'Compact and reliable all-purpose dumper with hydraulic front hitch.' },
+        { slug: 'krone-tx-460-d',       name: 'Krone TX 460 D',        brand: 'Krone',       price:  41000, gems: null, capacity: '46 000 l', condition: 'Used',   badge: 'Used',        badge_color: 'muted', icon: '🚛', desc: 'Light and manoeuvrable bale transport trailer, suitable for most tractors.' },
+        { slug: 'annaburger-hts-2206',  name: 'Annaburger HTS 22.06',  brand: 'Annaburger',  price: 110000, gems: 75,   capacity: '22 000 l', condition: 'New',    badge: 'Premium',     badge_color: 'gold',  icon: '🚛', desc: 'High-speed tipping trailer up to 60 km/h with full suspension axle.' },
+        { slug: 'wielton-ns3-24',       name: 'Wielton NS3 24',        brand: 'Wielton',     price:  35000, gems: null, capacity: '24 000 l', condition: 'Used',   badge: null,          badge_color: null,    icon: '🚛', desc: 'Affordable three-axle cereal trailer, well maintained and field-ready.' },
+    ],
+} %}
+
+{% set tools = all_tools[active_category] is defined ? all_tools[active_category] : all_tools.tractors %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            {# Mobile hamburger #}
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            {# Desktop nav #}
+            <nav class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        {% for m in [
+                            { icon: 'user',        label: 'My Account',     href: path('account') },
+                            { icon: 'settings',    label: 'Settings',       href: '#' },
+                            { icon: 'help-circle', label: 'Help & Support', href: '#' },
+                        ] %}
+                        <a href="{{ m.href }}" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">{{ _self.icon(m.icon, 16) }} {{ m.label }}</a>
+                        {% endfor %}
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                                style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav drawer ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Showroom</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">
+                    <span id="tool-count">{{ tools|length }}</span> items shown — browse and purchase equipment for your farm.
+                </p>
+            </div>
+        </div>
+
+        {# ── Filter toolbar ── #}
+        <div class="rounded-2xl p-4 flex flex-col gap-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+            {# Search #}
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="tool-search"
+                       placeholder="Search by name or brand…"
+                       oninput="applyShowroomFilters()"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Category filter #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Category</span>
+                <div class="flex flex-wrap gap-2">
+                    {% for cat in categories %}
+                    <button data-cat="{{ cat.key }}" onclick="setCatFilter('{{ cat.key }}')"
+                            class="showroom-cat-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="{{ active_category == cat.key
+                                ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));'
+                                : 'background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));' }}">
+                        {% if cat.key == 'tractors' %}🚜
+                        {% elseif cat.key == 'harvesters' %}🌾
+                        {% elseif cat.key == 'attachments' %}⚙️
+                        {% elseif cat.key == 'trailers' %}🚛
+                        {% endif %}
+                        {{ cat.label }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Condition filter #}
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Condition</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-condition="all" onclick="setConditionFilter('all')"
+                            class="condition-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">All</button>
+                    <button data-condition="New" onclick="setConditionFilter('New')"
+                            class="condition-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span class="h-2 w-2 rounded-full" style="background:hsl(var(--green-mid));"></span> New
+                    </button>
+                    <button data-condition="Used" onclick="setConditionFilter('Used')"
+                            class="condition-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                            style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                        <span class="h-2 w-2 rounded-full" style="background:hsl(var(--gold));"></span> Used
+                    </button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid hsl(var(--border));"></div>
+
+            {# Sort + Actions row #}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                {# Sort #}
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Sort by price</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button data-sort="default" onclick="setSort('default')"
+                                class="sort-btn px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                                style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Default</button>
+                        <button data-sort="price-asc" onclick="setSort('price-asc')"
+                                class="sort-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                                style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Price: Low → High
+                        </button>
+                        <button data-sort="price-desc" onclick="setSort('price-desc')"
+                                class="sort-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors"
+                                style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Price: High → Low
+                        </button>
+                    </div>
+                </div>
+
+                {# Reset + Search #}
+                <div class="flex items-center gap-2 sm:self-end">
+                    <button type="button" onclick="resetShowroomFilters()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-[hsl(var(--muted))]"
+                            style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));background:transparent;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+                        Reset
+                    </button>
+                    <button type="button" onclick="applyShowroomFilters()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
+                            style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {# No results #}
+        <div id="no-tools" class="hidden text-center py-16 space-y-2">
+            <p class="text-4xl">🚜</p>
+            <p class="text-lg font-bold" style="color:hsl(var(--foreground));">No tools found</p>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">Try adjusting your filters or search term.</p>
+        </div>
+
+        {# Tools grid — embed all tools as data, JS drives visibility + sorting #}
+        <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for cat in categories %}
+            {% set cat_tools = all_tools[cat.key] is defined ? all_tools[cat.key] : [] %}
+            {% for tool in cat_tools %}
+            {% set badge_style = tool.badge_color == 'green'
+                ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));'
+                : (tool.badge_color == 'gold'
+                    ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));'
+                    : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+            <a href="{{ path('showroom_product', { category: cat.key, slug: tool.slug }) }}"
+               class="tool-card rounded-2xl border flex flex-col overflow-hidden group"
+               data-cat="{{ cat.key }}"
+               data-condition="{{ tool.condition }}"
+               data-price="{{ tool.price }}"
+               data-search="{{ (tool.name ~ ' ' ~ tool.brand)|lower }}"
+               style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);transition:box-shadow 0.2s ease,transform 0.2s ease;text-decoration:none;">
+
+                {# Image area #}
+                <div class="relative flex items-center justify-center h-44 overflow-hidden"
+                     style="background:linear-gradient(135deg,hsl(var(--muted)) 0%,hsl(var(--border)) 100%);">
+                    {% if tool.image is defined and tool.image %}
+                        <img src="{{ asset(tool.image) }}" alt="{{ tool.name }}"
+                             class="absolute inset-0 w-full h-full object-contain p-4">
+                    {% else %}
+                        <span class="text-7xl select-none">{{ tool.icon }}</span>
+                    {% endif %}
+                    {% if tool.badge %}
+                    <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full"
+                          style="{{ badge_style }}">{{ tool.badge }}</span>
+                    {% endif %}
+                </div>
+
+                {# Body #}
+                <div class="flex flex-col flex-1 p-5 gap-3">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider mb-0.5" style="color:hsl(var(--muted-foreground));">{{ tool.brand }}</p>
+                        <h3 class="text-lg font-black leading-tight" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ tool.name }}</h3>
+                    </div>
+
+                    <p class="text-sm leading-relaxed flex-1" style="color:hsl(var(--muted-foreground));">{{ tool.desc }}</p>
+
+                    {# Specs pill #}
+                    <div class="flex flex-wrap gap-2">
+                        {% if tool.hp is defined %}
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl(var(--green-light) / 0.15);color:hsl(var(--green-light));">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            {{ tool.hp }} HP
+                        </span>
+                        {% endif %}
+                        {% if tool.capacity is defined %}
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl(var(--green-light) / 0.15);color:hsl(var(--green-light));">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                            {{ tool.capacity }}
+                        </span>
+                        {% endif %}
+                        {% if tool.width is defined %}
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl(var(--green-light) / 0.15);color:hsl(var(--green-light));">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H3"/><path d="M10 12H3"/><path d="M21 18H3"/></svg>
+                            {{ tool.width }}
+                        </span>
+                        {% endif %}
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl({{ tool.condition == 'New' ? 'var(--green-deep)' : 'var(--brown-mid)' }} / 0.12);color:hsl({{ tool.condition == 'New' ? 'var(--green-deep)' : 'var(--brown-mid)' }});">
+                            {{ tool.condition }}
+                        </span>
+                    </div>
+
+                    {# Price + Buy #}
+                    <div class="flex items-center justify-between pt-2 border-t mt-auto" style="border-color:hsl(var(--border));">
+                        <div class="flex flex-col gap-1">
+                            <p class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Price</p>
+                            <p class="text-xl font-black" style="color:hsl(var(--foreground));">
+                                ${{ tool.price|number_format(0, '.', ',') }}
+                            </p>
+                            {% if tool.gems %}
+                            <div class="inline-flex items-center gap-1.5">
+                                <span class="text-base">💎</span>
+                                <span class="text-sm font-black" style="color:hsl(var(--gem));">+ {{ tool.gems }} gems</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <button class="btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+{% macro icon(name, size) %}
+    {% if name == 'user' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    {% elseif name == 'settings' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    {% elseif name == 'help-circle' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    {% endif %}
+{% endmacro %}
+
+<script>
+(function () {
+    var activeCat       = '{{ active_category }}';
+    var activeCondition = 'all';
+    var activeSort      = 'default';
+
+    /* ── helpers ── */
+    function setActivePill(selector, attrName, value) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+            var on = btn.dataset[attrName] === value;
+            btn.style.background = on ? 'hsl(var(--green-mid))' : 'hsl(var(--muted))';
+            btn.style.color      = on ? 'hsl(var(--cream))'     : 'hsl(var(--foreground))';
+            btn.style.border     = on ? 'none'                   : '1px solid hsl(var(--border))';
+        });
+    }
+
+    window.setCatFilter = function (val) {
+        activeCat = val;
+        setActivePill('.showroom-cat-btn', 'cat', val);
+        applyShowroomFilters();
+    };
+
+    window.setConditionFilter = function (val) {
+        activeCondition = val;
+        setActivePill('.condition-filter-btn', 'condition', val);
+        applyShowroomFilters();
+    };
+
+    window.setSort = function (val) {
+        activeSort = val;
+        setActivePill('.sort-btn', 'sort', val);
+        applyShowroomFilters();
+    };
+
+    window.applyShowroomFilters = function () {
+        var search = document.getElementById('tool-search').value.toLowerCase().trim();
+        var grid   = document.getElementById('tools-grid');
+        var cards  = Array.from(grid.querySelectorAll('.tool-card'));
+
+        /* filter */
+        var visible = cards.filter(function (card) {
+            var catOk  = activeCat === 'all' || card.dataset.cat === activeCat;
+            var condOk = activeCondition === 'all' || card.dataset.condition === activeCondition;
+            var srchOk = !search || card.dataset.search.includes(search);
+            var show   = catOk && condOk && srchOk;
+            card.style.display = show ? '' : 'none';
+            return show;
+        });
+
+        /* sort */
+        if (activeSort !== 'default') {
+            visible.sort(function (a, b) {
+                var pa = parseInt(a.dataset.price, 10);
+                var pb = parseInt(b.dataset.price, 10);
+                return activeSort === 'price-asc' ? pa - pb : pb - pa;
+            });
+            visible.forEach(function (card) { grid.appendChild(card); });
+        }
+
+        /* count + empty state */
+        document.getElementById('tool-count').textContent = visible.length;
+        document.getElementById('no-tools').classList.toggle('hidden', visible.length > 0);
+        grid.classList.toggle('hidden', visible.length === 0);
+    };
+
+    window.resetShowroomFilters = function () {
+        activeCat       = 'tractors';
+        activeCondition = 'all';
+        activeSort      = 'default';
+        document.getElementById('tool-search').value = '';
+        setActivePill('.showroom-cat-btn', 'cat', 'tractors');
+        setActivePill('.condition-filter-btn', 'condition', 'all');
+        setActivePill('.sort-btn', 'sort', 'default');
+        applyShowroomFilters();
+    };
+
+    /* Tool card hover */
+    document.querySelectorAll('.tool-card').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            card.style.boxShadow = '0 12px 36px -4px hsl(25 55% 14% / 0.22)';
+            card.style.transform = 'translateY(-3px)';
+        });
+        card.addEventListener('mouseleave', function () {
+            card.style.boxShadow = 'var(--shadow-card)';
+            card.style.transform = '';
+        });
+    });
+
+    /* run on load to show correct category */
+    applyShowroomFilters();
+
+    /* Mobile nav */
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+})();
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,1101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contract {{ contract_id }} — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{# Find the matching contract by ID #}
+{% set all_contracts = [
+    { id: 'C-001', tool: 'John Deere 8R 410',      image: 'images/tractor.webp', icon: null,  driver: 'Erik Svensson',   driver_initials: 'ES', attachment: '4-Bottom Plow',       attachment_initials: 'PL', action: 'Plowing',            status: 'active',    location: 'Field #3 — North Ridge',    field: 'North Ridge',    started: '2026-02-10', payout: 4200,  progress: 68,  daily_cost: 380, crop: 'Wheat',  area_ha: 24.1, notes: 'Running on schedule. Soil conditions are good after recent rain.' },
+    { id: 'C-002', tool: 'Claas Lexion 770',        image: null,                  icon: '🌾',  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Wheat',   status: 'active',    location: 'Field #1 — Sunrise Meadow', field: 'Sunrise Meadow', started: '2026-02-12', payout: 7800,  progress: 45,  daily_cost: 340, crop: 'Wheat',  area_ha: 18.4, notes: 'Header clogged once — cleared. Yield looking above average.' },
+    { id: 'C-003', tool: 'Fendt 942 Vario',         image: null,                  icon: '🚜',  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Krampe Bandit 750',   attachment_initials: 'KB', action: 'Transporting Grain',  status: 'paused',    location: 'Road to Silo B',            field: 'Old Oak Pasture',started: '2026-02-08', payout: 3100,  progress: 30,  daily_cost: 295, crop: 'Barley', area_ha: 9.2,  notes: 'Paused due to road maintenance on main track. Resuming tomorrow.' },
+    { id: 'C-004', tool: 'Case IH Magnum 380',      image: null,                  icon: '🚜',  driver: 'Anna Müller',     driver_initials: 'AM', attachment: null,                  attachment_initials: null,  action: 'Cultivating',        status: 'completed', location: 'Field #5 — Hilltop',        field: 'Hilltop Plateau',started: '2026-01-28', payout: 2900,  progress: 100, daily_cost: 260, crop: 'Canola', area_ha: 31.7, notes: 'Completed ahead of schedule. Field ready for seeding.' },
+    { id: 'C-005', tool: 'New Holland T7.315',      image: null,                  icon: '🚜',  driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   attachment_initials: 'LD', action: 'Ploughing',          status: 'active',    location: 'Field #7 — Sandy Flats',    field: 'Sandy Flats',    started: '2026-02-15', payout: 3600,  progress: 20,  daily_cost: 380, crop: 'Barley', area_ha: 19.5, notes: 'Sandy soil making it slightly slower. Extra passes required.' },
+    { id: 'C-006', tool: 'Claas Xerion 5000',       image: null,                  icon: '🚜',  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: 'Horsch Joker 12 RT',  attachment_initials: 'HJ', action: 'Stubble Tillage',    status: 'active',    location: 'Field #9 — Golden Plains',  field: 'Golden Plains',  started: '2026-02-14', payout: 9200,  progress: 55,  daily_cost: 340, crop: 'Wheat',  area_ha: 55.0, notes: 'Large field but making good progress. Joker disc in great shape.' },
+    { id: 'C-007', tool: 'Valtra T254 Versu',       image: null,                  icon: '🚜',  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Amazone Cayena 6001', attachment_initials: 'AC', action: 'Seeding',            status: 'completed', location: 'Field #2 — North Ridge',    field: 'North Ridge',    started: '2026-01-20', payout: 5500,  progress: 100, daily_cost: 295, crop: 'Rye',    area_ha: 24.1, notes: 'Seeding depth and spacing verified. Germination rate excellent.' },
+    { id: 'C-008', tool: 'John Deere X9 1100',      image: null,                  icon: '🌾',  driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Barley',  status: 'completed', location: 'Field #4 — River Bend East',field: 'River Bend East',started: '2026-01-15', payout: 8400,  progress: 100, daily_cost: 260, crop: 'Barley', area_ha: 14.8, notes: 'Yield 18% above projection. Moisture content ideal at 14%.' },
+    { id: 'C-009', tool: 'Fendt Ideal 10T',         image: null,                  icon: '🌾',  driver: 'Erik Svensson',   driver_initials: 'ES', attachment: null,                  attachment_initials: null,  action: 'Harvesting Canola',  status: 'paused',    location: 'Field #3 — Hilltop Plateau',field: 'Hilltop Plateau',started: '2026-02-05', payout: 6700,  progress: 40,  daily_cost: 380, crop: 'Canola', area_ha: 31.7, notes: 'Paused due to high winds. Canola pods at shattering risk.' },
+    { id: 'C-010', tool: 'Case IH Axial-Flow 9250', image: null,                  icon: '🌾',  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Harvesting Corn',    status: 'active',    location: 'Field #6 — Amber Fields',   field: 'Amber Fields',   started: '2026-02-17', payout: 7100,  progress: 12,  daily_cost: 340, crop: 'Corn',   area_ha: 29.7, notes: 'Just started. Corn moisture at 18% — slightly high, monitoring.' },
+    { id: 'C-011', tool: 'Krone BigBaler 1290',     image: null,                  icon: '⚙️', driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  attachment_initials: null,  action: 'Baling Straw',       status: 'active',    location: 'Field #1 — Sunrise Meadow', field: 'Sunrise Meadow', started: '2026-02-18', payout: 2200,  progress: 8,   daily_cost: 295, crop: 'Straw',  area_ha: 18.4, notes: 'Following behind harvester. Bale density settings optimised.' },
+    { id: 'C-012', tool: 'Kuhn FC 3525 F',          image: null,                  icon: '⚙️', driver: 'Anna Müller',     driver_initials: 'AM', attachment: null,                  attachment_initials: null,  action: 'Mowing Grass',       status: 'completed', location: 'Field #6 — Old Oak Pasture', field: 'Old Oak Pasture',started: '2026-01-10', payout: 1800,  progress: 100, daily_cost: 260, crop: 'Grass',  area_ha: 9.2,  notes: 'Clean cut throughout. Grass left to wilt for 24h before baling.' },
+    { id: 'C-013', tool: 'New Holland CR10.90',     image: null,                  icon: '🌾',  driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Wheat',   status: 'paused',    location: 'Field #8 — Misty Hollow',   field: 'Misty Hollow',   started: '2026-02-03', payout: 8900,  progress: 60,  daily_cost: 380, crop: 'Wheat',  area_ha: 27.3, notes: 'Fog in the morning delaying start times. Back on track by midday.' },
+    { id: 'C-014', tool: 'Väderstad Rapid 600S',    image: null,                  icon: '⚙️', driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Seeding Rye',        status: 'completed', location: 'Field #11 — Frosty Acres',  field: 'Frosty Acres',   started: '2026-01-05', payout: 4100,  progress: 100, daily_cost: 340, crop: 'Rye',    area_ha: 22.8, notes: 'Seeded at 160 kg/ha. Cold soil temp — using coated seed.' },
+    { id: 'C-015', tool: 'Krampe Bandit 980',       image: null,                  icon: '🚛',  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: null,                  attachment_initials: null,  action: 'Grain Transport',    status: 'active',    location: 'Road to Silo A',            field: 'Golden Plains',  started: '2026-02-19', payout: 3300,  progress: 5,   daily_cost: 295, crop: 'Wheat',  area_ha: 55.0, notes: 'First load dispatched. Running 4 trips per day at full capacity.' },
+    { id: 'C-016', tool: 'John Deere 8R 410',       image: 'images/tractor.webp', icon: null,  driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Horsch Joker 12 RT',  attachment_initials: 'HJ', action: 'Stubble Tillage',    status: 'completed', location: 'Field #10 — Copper Creek',  field: 'Copper Creek',   started: '2026-01-22', payout: 5000,  progress: 100, daily_cost: 260, crop: 'Wheat',  area_ha: 16.0, notes: 'Excellent result. Field surface is smooth and ready for next crop.' },
+    { id: 'C-017', tool: 'Fendt 942 Vario',         image: null,                  icon: '🚜',  driver: 'Erik Svensson',   driver_initials: 'ES', attachment: 'Lemken Diamant 16',   attachment_initials: 'LD', action: 'Deep Ploughing',     status: 'active',    location: 'Field #5 — Blacksoil Basin',field: 'Blacksoil Basin',started: '2026-02-16', payout: 6200,  progress: 33,  daily_cost: 380, crop: 'Corn',   area_ha: 42.0, notes: 'Deep plough at 35cm. Subsoil showing excellent structure.' },
+    { id: 'C-018', tool: 'Joskin Drakkar 8600',     image: null,                  icon: '🚛',  driver: 'Marie Dupont',    driver_initials: 'MD', attachment: null,                  attachment_initials: null,  action: 'Slurry Transport',   status: 'paused',    location: 'Road to Field #9',          field: 'Golden Plains',  started: '2026-02-01', payout: 2600,  progress: 50,  daily_cost: 340, crop: 'Corn',   area_ha: 55.0, notes: 'Paused — slurry storage at source is being refilled.' },
+    { id: 'C-019', tool: 'Claas Lexion 8900',       image: null,                  icon: '🌾',  driver: 'Jakub Nowak',     driver_initials: 'JN', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Soy',     status: 'active',    location: 'Field #4 — River Bend East',field: 'River Bend East',started: '2026-02-20', payout: 9800,  progress: 3,   daily_cost: 295, crop: 'Soy',    area_ha: 14.8, notes: 'Just deployed. Soy pods fully ripe and conditions perfect.' },
+    { id: 'C-020', tool: 'Case IH Magnum 380',      image: null,                  icon: '🚜',  driver: 'Anna Müller',     driver_initials: 'AM', attachment: 'Amazone Cayena 6001', attachment_initials: 'AC', action: 'Precision Seeding',  status: 'completed', location: 'Field #12 — Sunflower Strip',field: 'Sunflower Strip',started: '2026-01-30', payout: 4800,  progress: 100, daily_cost: 260, crop: 'Sunflower',area_ha: 11.5,notes: 'GPS-guided rows with 75cm spacing. Germination rate at 96%.' },
+] %}
+
+{% set contract = null %}
+{% for c in all_contracts %}
+    {% if c.id == contract_id %}
+        {% set contract = c %}
+    {% endif %}
+{% endfor %}
+
+{% if not contract %}
+    <div class="min-h-screen flex items-center justify-center" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+        <div class="text-center space-y-4">
+            <p class="text-6xl">📋</p>
+            <h1 class="text-2xl font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Contract not found</h1>
+            <a href="{{ path('contracts') }}" class="inline-flex items-center gap-2 text-sm font-semibold hover:underline" style="color:hsl(var(--green-mid));">
+                ← Back to Contracts
+            </a>
+        </div>
+    </div>
+{% else %}
+
+{% set status_color = contract.status == 'active' ? 'var(--green-mid)' : (contract.status == 'paused' ? 'var(--gold)' : 'var(--muted-foreground)') %}
+{% set status_bg    = contract.status == 'active' ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));' : (contract.status == 'paused' ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));' : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Contracts' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Contracts' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg" style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0" style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <a href="{{ path('account') }}" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Account
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Breadcrumb #}
+        <nav class="flex items-center gap-2 text-sm" style="color:hsl(var(--muted-foreground));">
+            <a href="{{ path('contracts') }}" class="hover:underline font-medium" style="color:hsl(var(--green-mid));">Contracts</a>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>{{ contract.id }}</span>
+        </nav>
+
+        {# ── Hero row ── #}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+
+            {# Left — tool image #}
+            <div class="rounded-2xl flex items-center justify-center relative overflow-hidden"
+                 style="min-height:18rem;background:linear-gradient(135deg,hsl(var(--muted)) 0%,hsl(var(--border)) 100%);">
+                {% if contract.image %}
+                <img src="{{ asset(contract.image) }}" alt="{{ contract.tool }}" class="absolute inset-0 w-full h-full object-contain p-8">
+                {% else %}
+                <span class="text-[7rem] select-none">{{ contract.icon }}</span>
+                {% endif %}
+                <span class="absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-full capitalize"
+                      style="{{ status_bg }}">{{ contract.status }}</span>
+            </div>
+
+            {# Right — summary panel #}
+            <div class="flex flex-col gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest mb-1" style="color:hsl(var(--muted-foreground));">{{ contract.action }} · {{ contract.field }}</p>
+                    <h1 class="text-3xl sm:text-4xl font-black leading-tight" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ contract.tool }}</h1>
+                </div>
+
+                {# Progress #}
+                <div class="rounded-2xl p-5 space-y-3" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold" style="color:hsl(var(--muted-foreground));">Overall Progress</span>
+                        <span class="text-2xl font-black" style="color:hsl({{ status_color }});">{{ contract.progress }}%</span>
+                    </div>
+                    <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                        <div class="h-full rounded-full" style="width:{{ contract.progress }}%;background:hsl({{ status_color }});transition:width 0.6s ease;"></div>
+                    </div>
+                    {% if contract.status == 'completed' %}
+                    <p class="text-xs font-semibold" style="color:hsl(var(--green-mid));">✅ Contract completed successfully</p>
+                    {% elseif contract.status == 'paused' %}
+                    <p class="text-xs font-semibold" style="color:hsl(var(--gold));">⏸ Contract is currently paused</p>
+                    {% else %}
+                    <p class="text-xs font-semibold" style="color:hsl(var(--green-mid));">▶ Contract is running</p>
+                    {% endif %}
+                </div>
+
+                {# Action buttons #}
+                {% if contract.status != 'completed' %}
+                <div class="flex flex-col gap-3 mt-auto">
+                    {# Primary actions — Pause/Resume + Cancel #}
+                    <div class="grid grid-cols-2 gap-3">
+                        {% if contract.status == 'active' %}
+                        <button class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold transition-colors"
+                                style="background:hsl(var(--gold) / 0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                            Pause
+                        </button>
+                        {% else %}
+                        <button class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold transition-colors"
+                                style="background:hsl(var(--green-mid) / 0.1);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid) / 0.3);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Resume
+                        </button>
+                        {% endif %}
+                        <button class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold transition-colors"
+                                style="background:hsl(var(--destructive) / 0.08);color:hsl(var(--destructive));border:1px solid hsl(var(--destructive) / 0.25);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                            Cancel Contract
+                        </button>
+                    </div>
+                    {# Dropdown row — Manage + Actions #}
+                    <div class="flex gap-3">
+                        {# ── Manage dropdown ── #}
+                        <div class="relative flex-1" id="dd-manage">
+                            <button onclick="toggleDropdown('dd-manage')"
+                                    class="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                                    style="background:hsl(var(--card));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                                <span class="inline-flex items-center gap-2">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    Manage
+                                </span>
+                                <svg id="dd-manage-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                            <div id="dd-manage-menu" class="hidden absolute left-0 top-full mt-2 w-56 rounded-2xl shadow-xl z-30 overflow-hidden"
+                                 style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                                <button onclick="closeDropdown('dd-manage');openModal('modal-change-driver')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Change Driver</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-manage');openModal('modal-change-tool')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Change Tool</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-manage');openModal('modal-change-attachment')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Change Attachment</span>
+                                </button>
+                            </div>
+                        </div>
+                        {# ── Actions dropdown ── #}
+                        <div class="relative flex-1" id="dd-actions">
+                            <button onclick="toggleDropdown('dd-actions')"
+                                    class="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                                    style="background:hsl(var(--green-deep));color:hsl(var(--cream));border:1px solid hsl(var(--green-mid)/0.4);">
+                                <span class="inline-flex items-center gap-2">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                                    Actions
+                                </span>
+                                <svg id="dd-actions-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                            <div id="dd-actions-menu" class="hidden absolute left-0 top-full mt-2 w-56 rounded-2xl shadow-xl z-30 overflow-hidden"
+                                 style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                                <button onclick="closeDropdown('dd-actions');openModal('modal-deploy')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Deploy to Location</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-actions');openModal('modal-refuel')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><path d="M3 22V8l9-6 9 6v14"/><path d="M10 22V12h4v10"/><path d="M21 7v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V7"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Refuel</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-actions');openModal('modal-unload')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Unload Crop</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-actions');openModal('modal-service')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+                                    <span style="color:hsl(var(--foreground));">Service & Repair</span>
+                                </button>
+                                <div style="border-top:1px solid hsl(var(--border));"></div>
+                                <button onclick="closeDropdown('dd-actions');openModal('modal-emergency')"
+                                        class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-muted text-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <span style="color:hsl(var(--destructive));">Emergency Stop</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Key stats — 2 cols on mobile, 4 on md+ ── #}
+        <div class="grid gap-3" id="stats-grid">
+            <div class="rounded-xl p-4 flex flex-col gap-1" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Payout</p>
+                <p class="text-2xl font-black" style="color:hsl(var(--gold));">${{ contract.payout|number_format(0, '.', ',') }}</p>
+            </div>
+            <div class="rounded-xl p-4 flex flex-col gap-1" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Area</p>
+                <p class="text-2xl font-black" style="color:hsl(var(--foreground));">{{ contract.area_ha }} <span class="text-sm font-semibold" style="color:hsl(var(--muted-foreground));">ha</span></p>
+            </div>
+            <div class="rounded-xl p-4 flex flex-col gap-1" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Crop</p>
+                <p class="text-2xl font-black" style="color:hsl(var(--foreground));">{{ contract.crop }}</p>
+            </div>
+            <div class="rounded-xl p-4 flex flex-col gap-1" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Started</p>
+                <p class="text-2xl font-black" style="color:hsl(var(--foreground));">{{ contract.started }}</p>
+            </div>
+        </div>
+
+        {# ── Detail sections ── #}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            {# Driver card #}
+            <div class="rounded-2xl p-5 space-y-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <h2 class="text-base font-black" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">👤 Driver</h2>
+                <div class="flex items-center gap-3">
+                    <div class="h-12 w-12 rounded-full flex items-center justify-center text-base font-black shrink-0"
+                         style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ contract.driver_initials }}</div>
+                    <div>
+                        <p class="font-bold text-sm" style="color:hsl(var(--foreground));">{{ contract.driver }}</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">Assigned operator</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between rounded-lg px-3 py-2"
+                     style="background:hsl(var(--gold) / 0.08);border:1px solid hsl(var(--gold) / 0.2);">
+                    <span class="text-xs font-semibold" style="color:hsl(var(--muted-foreground));">Daily cost</span>
+                    <span class="text-sm font-black" style="color:hsl(var(--gold));">${{ contract.daily_cost }}/day</span>
+                </div>
+            </div>
+
+            {# Attachment card #}
+            <div class="rounded-2xl p-5 space-y-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <h2 class="text-base font-black" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">🔩 Attachment</h2>
+                {% if contract.attachment %}
+                <div class="flex items-center gap-3">
+                    <div class="h-12 w-12 rounded-full flex items-center justify-center text-base font-black shrink-0"
+                         style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">{{ contract.attachment_initials }}</div>
+                    <div>
+                        <p class="font-bold text-sm" style="color:hsl(var(--foreground));">{{ contract.attachment }}</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">Attached implement</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="flex items-center gap-2 text-sm" style="color:hsl(var(--muted-foreground));">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    No attachment assigned
+                </div>
+                {% endif %}
+                <div class="rounded-lg px-3 py-2" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    <p class="text-xs font-semibold" style="color:hsl(var(--muted-foreground));">Field</p>
+                    <p class="text-sm font-bold mt-0.5" style="color:hsl(var(--foreground));">{{ contract.field }}</p>
+                </div>
+            </div>
+
+            {# Location + notes #}
+            <div class="rounded-2xl p-5 space-y-4" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <h2 class="text-base font-black" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">📍 Location & Notes</h2>
+                <div class="flex items-start gap-2 text-sm" style="color:hsl(var(--foreground));">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5" style="color:hsl(var(--green-mid));"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span class="font-medium">{{ contract.location }}</span>
+                </div>
+                {% if contract.notes %}
+                <div class="rounded-lg p-3 text-sm leading-relaxed" style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                    {{ contract.notes }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<style>
+#stats-grid { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 768px) {
+    #stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
+}
+</style>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Change Tool
+   ═══════════════════════════════════════════════ #}
+<div id="modal-change-tool" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Change Tool</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Currently: <strong>{{ contract.tool }}</strong></p>
+            </div>
+            <button onclick="closeModal('modal-change-tool')" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        {# Search #}
+        <div class="px-6 pt-4">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="tool-search" placeholder="Search tools…" oninput="filterList('tool-search','tool-list')"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+        </div>
+        {# Tool list #}
+        <ul id="tool-list" class="px-6 py-3 space-y-1.5 max-h-64 overflow-y-auto">
+            {% set available_tools = [
+                { name: 'John Deere 8R 410',      type: 'Tractor',   hp: 410, image: 'images/tractor.webp' },
+                { name: 'Fendt 942 Vario',         type: 'Tractor',   hp: 390, image: 'images/tractor.webp' },
+                { name: 'Case IH Magnum 380',      type: 'Tractor',   hp: 380, image: 'images/tractor.webp' },
+                { name: 'New Holland T7.315',      type: 'Tractor',   hp: 315, image: 'images/tractor.webp' },
+                { name: 'Claas Xerion 5000',       type: 'Tractor',   hp: 500, image: 'images/tractor.webp' },
+                { name: 'Valtra T254 Versu',       type: 'Tractor',   hp: 254, image: 'images/tractor.webp' },
+                { name: 'Claas Lexion 770',        type: 'Harvester', hp: 598, image: null },
+                { name: 'John Deere X9 1100',      type: 'Harvester', hp: 690, image: null },
+                { name: 'Fendt Ideal 10T',         type: 'Harvester', hp: 652, image: null },
+                { name: 'New Holland CR10.90',     type: 'Harvester', hp: 653, image: null },
+                { name: 'Claas Lexion 8900',       type: 'Harvester', hp: 790, image: null },
+                { name: 'Krampe Bandit 980',       type: 'Trailer',   hp: null, image: null },
+                { name: 'Joskin Drakkar 8600',     type: 'Trailer',   hp: null, image: null },
+                { name: 'Krone BigBaler 1290',     type: 'Attachment',hp: null, image: null },
+                { name: 'Kuhn FC 3525 F',          type: 'Attachment',hp: null, image: null },
+                { name: 'Väderstad Rapid 600S',    type: 'Attachment',hp: null, image: null },
+            ] %}
+            {% for t in available_tools %}
+            <li data-filter-name="{{ t.name|lower }}">
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors hover:bg-muted"
+                       style="border:1px solid transparent;" onmouseover="this.style.borderColor='hsl(var(--border))'" onmouseout="this.style.borderColor='transparent'">
+                    <input type="radio" name="new-tool" value="{{ t.name }}" class="accent-green-700 shrink-0">
+                    <div class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden"
+                         style="background:hsl(var(--green-deep));">
+                        {% if t.image %}
+                        <img src="{{ asset(t.image) }}" alt="{{ t.name }}" class="w-full h-full object-contain p-1">
+                        {% else %}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--cream))" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold truncate" style="color:hsl(var(--foreground));">{{ t.name }}</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ t.type }}{% if t.hp %} · {{ t.hp }} HP{% endif %}</p>
+                    </div>
+                    {% if t.name == contract.tool %}
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:hsl(var(--green-mid)/0.15);color:hsl(var(--green-mid));">Current</span>
+                    {% endif %}
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+        {# Footer #}
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-change-tool')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Confirm Change</button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Change Attachment
+   ═══════════════════════════════════════════════ #}
+<div id="modal-change-attachment" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Change Attachment</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Currently: <strong>{{ contract.attachment ?? 'None' }}</strong></p>
+            </div>
+            <button onclick="closeModal('modal-change-attachment')" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 pt-4">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="attachment-search" placeholder="Search attachments…" oninput="filterList('attachment-search','attachment-list')"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+        </div>
+        <ul id="attachment-list" class="px-6 py-3 space-y-1.5 max-h-64 overflow-y-auto">
+            {# None option #}
+            <li data-filter-name="none no attachment remove">
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors hover:bg-muted"
+                       style="border:1px solid transparent;" onmouseover="this.style.borderColor='hsl(var(--border))'" onmouseout="this.style.borderColor='transparent'">
+                    <input type="radio" name="new-attachment" value="" class="accent-green-700 shrink-0">
+                    <div class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
+                         style="background:hsl(var(--muted));border:1px dashed hsl(var(--border));">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold" style="color:hsl(var(--foreground));">No Attachment</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">Remove current attachment</p>
+                    </div>
+                </label>
+            </li>
+            {% set available_attachments = [
+                { name: '4-Bottom Plow',        type: 'Plow',    initials: 'PL', use: 'Plowing' },
+                { name: 'Lemken Diamant 16',     type: 'Plow',    initials: 'LD', use: 'Deep ploughing' },
+                { name: 'Horsch Joker 12 RT',    type: 'Disc',    initials: 'HJ', use: 'Stubble tillage' },
+                { name: 'Krampe Bandit 750',     type: 'Trailer', initials: 'KB', use: 'Grain transport' },
+                { name: 'Amazone Cayena 6001',   type: 'Seeder',  initials: 'AC', use: 'Seeding' },
+                { name: 'Vario 1230 Header',     type: 'Header',  initials: 'VH', use: 'Harvesting' },
+                { name: 'Krone BigBaler 1290',   type: 'Baler',   initials: 'KB', use: 'Baling straw' },
+                { name: 'Kuhn FC 3525 F',        type: 'Mower',   initials: 'KF', use: 'Mowing grass' },
+                { name: 'Väderstad Rapid 600S',  type: 'Seeder',  initials: 'VR', use: 'Seeding rye / wheat' },
+            ] %}
+            {% for a in available_attachments %}
+            <li data-filter-name="{{ a.name|lower }} {{ a.type|lower }}">
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors hover:bg-muted"
+                       style="border:1px solid transparent;" onmouseover="this.style.borderColor='hsl(var(--border))'" onmouseout="this.style.borderColor='transparent'">
+                    <input type="radio" name="new-attachment" value="{{ a.name }}" class="accent-green-700 shrink-0">
+                    <div class="h-9 w-9 rounded-lg flex items-center justify-center text-xs font-black shrink-0"
+                         style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">{{ a.initials }}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold truncate" style="color:hsl(var(--foreground));">{{ a.name }}</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ a.type }} · {{ a.use }}</p>
+                    </div>
+                    {% if a.name == contract.attachment %}
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:hsl(var(--green-mid)/0.15);color:hsl(var(--green-mid));">Current</span>
+                    {% endif %}
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-change-attachment')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Confirm Change</button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Deploy to Location
+   ═══════════════════════════════════════════════ #}
+<div id="modal-deploy" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Deploy to Location</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Send driver, tool & attachment to a new destination</p>
+            </div>
+            <button onclick="closeModal('modal-deploy')" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+
+            {# Current convoy summary #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <p class="text-[10px] font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Deploying</p>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold" style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        {{ contract.driver }}
+                    </div>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><polyline points="9 18 15 12 9 6"/></svg>
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold" style="background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        {{ contract.tool }}
+                    </div>
+                    {% if contract.attachment %}
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><polyline points="9 18 15 12 9 6"/></svg>
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold" style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        {{ contract.attachment }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Destination field #}
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Destination Field</label>
+                <div class="grid grid-cols-2 gap-2" id="field-options">
+                    {% set fields = [
+                        'North Ridge', 'Sunrise Meadow', 'Old Oak Pasture', 'Hilltop Plateau',
+                        'Sandy Flats', 'Golden Plains', 'Amber Fields', 'Misty Hollow',
+                        'River Bend East', 'Copper Creek', 'Frosty Acres', 'Blacksoil Basin',
+                        'Sunflower Strip', 'Silo A', 'Silo B',
+                    ] %}
+                    {% for f in fields %}
+                    <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl cursor-pointer text-sm font-medium transition-colors"
+                           style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                           onmouseover="this.style.borderColor='hsl(var(--green-mid))';this.style.background='hsl(var(--green-mid)/0.06)'"
+                           onmouseout="this.style.borderColor='hsl(var(--border))';this.style.background='hsl(var(--muted))'">
+                        <input type="radio" name="deploy-destination" value="{{ f }}" class="accent-green-700 shrink-0">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));shrink:0;"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span style="color:hsl(var(--foreground));">{{ f }}</span>
+                        {% if f == contract.field %}
+                        <span class="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:hsl(var(--green-mid)/0.15);color:hsl(var(--green-mid));">Now</span>
+                        {% endif %}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# Task / action select #}
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Task at Destination</label>
+                <select class="w-full px-4 py-2.5 rounded-xl text-sm font-medium outline-none appearance-none"
+                        style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                    <option value="">— Select task —</option>
+                    <option>Plowing</option>
+                    <option>Deep Ploughing</option>
+                    <option>Stubble Tillage</option>
+                    <option>Cultivating</option>
+                    <option>Seeding</option>
+                    <option>Harvesting Wheat</option>
+                    <option>Harvesting Barley</option>
+                    <option>Harvesting Canola</option>
+                    <option>Harvesting Corn</option>
+                    <option>Harvesting Soy</option>
+                    <option>Baling Straw</option>
+                    <option>Mowing Grass</option>
+                    <option>Grain Transport</option>
+                    <option>Slurry Transport</option>
+                </select>
+            </div>
+
+            {# Priority note #}
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Deployment Note <span style="color:hsl(var(--muted-foreground)/0.5);">(optional)</span></label>
+                <textarea rows="2" placeholder="e.g. Urgent — field must be ready by Friday…"
+                          class="w-full px-4 py-2.5 rounded-xl text-sm outline-none resize-none"
+                          style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));"></textarea>
+            </div>
+        </div>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-deploy')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition-colors"
+                    style="background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Deploy Now
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Change Driver
+   ═══════════════════════════════════════════════ #}
+<div id="modal-change-driver" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Change Driver</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Currently: <strong>{{ contract.driver }}</strong></p>
+            </div>
+            <button onclick="closeModal('modal-change-driver')" class="p-1.5 rounded-lg" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 pt-4">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="driver-search" placeholder="Search drivers…" oninput="filterList('driver-search','driver-list')"
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                       style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+            </div>
+        </div>
+        <ul id="driver-list" class="px-6 py-3 space-y-1.5 max-h-72 overflow-y-auto">
+            {% set available_drivers = [
+                { name: 'Erik Svensson',   initials: 'ES', rating: 5, xp: 12400, role: 'Senior Operator',   daily: 280 },
+                { name: 'Marie Dupont',    initials: 'MD', rating: 4, xp: 9800,  role: 'Field Operator',    daily: 240 },
+                { name: 'Jakub Nowak',     initials: 'JN', rating: 4, xp: 8300,  role: 'Field Operator',    daily: 230 },
+                { name: 'Anna Müller',     initials: 'AM', rating: 5, xp: 14200, role: 'Lead Operator',     daily: 310 },
+                { name: 'Tomás Ferreira',  initials: 'TF', rating: 3, xp: 4100,  role: 'Junior Operator',   daily: 180 },
+                { name: 'Lena Hartmann',   initials: 'LH', rating: 4, xp: 7600,  role: 'Field Operator',    daily: 220 },
+                { name: 'Pieter van Dijk', initials: 'PV', rating: 3, xp: 3500,  role: 'Junior Operator',   daily: 170 },
+                { name: 'Sofia Greco',     initials: 'SG', rating: 5, xp: 11900, role: 'Senior Operator',   daily: 295 },
+            ] %}
+            {% for d in available_drivers %}
+            <li data-filter-name="{{ d.name|lower }} {{ d.role|lower }}">
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+                       style="border:1px solid transparent;"
+                       onmouseover="this.style.borderColor='hsl(var(--border))';this.style.background='hsl(var(--muted))'"
+                       onmouseout="this.style.borderColor='transparent';this.style.background=''">
+                    <input type="radio" name="new-driver" value="{{ d.name }}" class="accent-green-700 shrink-0">
+                    <div class="h-10 w-10 rounded-full flex items-center justify-center text-sm font-black shrink-0"
+                         style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ d.initials }}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold truncate" style="color:hsl(var(--foreground));">{{ d.name }}</p>
+                        <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ d.role }} · ${{ d.daily }}/day</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <div class="flex gap-0.5">
+                            {% for s in 1..5 %}
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="{{ s <= d.rating ? 'hsl(var(--gold))' : 'none' }}" stroke="hsl(var(--gold))" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            {% endfor %}
+                        </div>
+                        <p class="text-[10px] font-semibold" style="color:hsl(var(--muted-foreground));">{{ d.xp|number_format(0,'.', ',') }} XP</p>
+                    </div>
+                    {% if d.name == contract.driver %}
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:hsl(var(--green-mid)/0.15);color:hsl(var(--green-mid));">Current</span>
+                    {% endif %}
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-change-driver')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Confirm Change</button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Refuel
+   ═══════════════════════════════════════════════ #}
+<div id="modal-refuel" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">⛽ Refuel</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">{{ contract.tool }}</p>
+            </div>
+            <button onclick="closeModal('modal-refuel')" class="p-1.5 rounded-lg" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+            {# Fuel tank status #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Current fuel level</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">38% — 152 L</span>
+                </div>
+                <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--border));">
+                    <div class="h-full rounded-full" style="width:38%;background:hsl(var(--gold));"></div>
+                </div>
+                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Tank capacity: 400 L · Estimated range: ~3.2 h</p>
+            </div>
+            {# Fuel amount #}
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Litres to add</label>
+                <div class="flex gap-2">
+                    {% for amt in [50, 100, 150, 200, 248] %}
+                    <label class="flex-1 text-center px-2 py-2.5 rounded-xl cursor-pointer text-sm font-bold transition-colors"
+                           style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                           onmouseover="this.style.borderColor='hsl(var(--gold))';this.style.color='hsl(var(--gold))'"
+                           onmouseout="this.style.borderColor='hsl(var(--border))';this.style.color=''">
+                        <input type="radio" name="fuel-amount" value="{{ amt }}" class="sr-only">
+                        {{ amt }}L
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="relative mt-2">
+                    <input type="number" min="1" max="248" placeholder="Custom amount (L)"
+                           class="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
+                           style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold" style="color:hsl(var(--muted-foreground));">L</span>
+                </div>
+            </div>
+            {# Cost estimate #}
+            <div class="flex items-center justify-between rounded-xl px-4 py-3" style="background:hsl(var(--gold)/0.08);border:1px solid hsl(var(--gold)/0.2);">
+                <span class="text-sm font-semibold" style="color:hsl(var(--muted-foreground));">Estimated cost</span>
+                <span class="text-lg font-black" style="color:hsl(var(--gold));">~$186</span>
+            </div>
+        </div>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-refuel')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V8l9-6 9 6v14"/><path d="M10 22V12h4v10"/></svg>
+                Confirm Refuel
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Unload Crop
+   ═══════════════════════════════════════════════ #}
+<div id="modal-unload" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">🌾 Unload Crop</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Select destination for the harvested crop</p>
+            </div>
+            <button onclick="closeModal('modal-unload')" class="p-1.5 rounded-lg" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-5 space-y-5">
+            {# Hopper status #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Grain hopper</span>
+                    <span class="font-black" style="color:hsl(var(--green-mid));">82% — 7.4 t of {{ contract.crop }}</span>
+                </div>
+                <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--border));">
+                    <div class="h-full rounded-full" style="width:82%;background:hsl(var(--green-mid));"></div>
+                </div>
+                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Hopper capacity: 9 t · Unloading rate: ~1.8 t/min</p>
+            </div>
+
+            {# Destination — trailers on field #}
+            <div class="space-y-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Unload into — Trailer on field</p>
+                <div class="space-y-2">
+                    {% set field_trailers = [
+                        { name: 'Krampe Bandit 750',   driver: 'Jakub Nowak',   cap: '18 t', fill: 45, id: 'T-KB750' },
+                        { name: 'Joskin Drakkar 8600',  driver: 'Unassigned',    cap: '22 t', fill: 0,  id: 'T-JD860' },
+                    ] %}
+                    {% for t in field_trailers %}
+                    <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+                           style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                           onmouseover="this.style.borderColor='hsl(var(--green-mid))'"
+                           onmouseout="this.style.borderColor='hsl(var(--border))'">
+                        <input type="radio" name="unload-dest" value="{{ t.id }}" class="accent-green-700 shrink-0">
+                        <div class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 text-xs font-black"
+                             style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">🚛</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold truncate" style="color:hsl(var(--foreground));">{{ t.name }}</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ t.driver }} · Capacity: {{ t.cap }}</p>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <p class="text-xs font-bold" style="color:hsl(var(--green-mid));">{{ t.fill }}% full</p>
+                            <div class="w-16 h-1.5 rounded-full mt-1 overflow-hidden" style="background:hsl(var(--border));">
+                                <div class="h-full rounded-full" style="width:{{ t.fill }}%;background:hsl(var(--green-mid));"></div>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# Destination — silos #}
+            <div class="space-y-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Unload into — Silo</p>
+                <div class="space-y-2">
+                    {% set silos = [
+                        { name: 'Silo A — Main Farm',   crop: 'Wheat',  cap: '500 t', fill: 61, id: 'S-A' },
+                        { name: 'Silo B — North Ridge',  crop: 'Barley', cap: '300 t', fill: 28, id: 'S-B' },
+                        { name: 'Silo C — East Wing',    crop: 'Mixed',  cap: '200 t', fill: 5,  id: 'S-C' },
+                    ] %}
+                    {% for s in silos %}
+                    <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+                           style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                           onmouseover="this.style.borderColor='hsl(var(--green-mid))'"
+                           onmouseout="this.style.borderColor='hsl(var(--border))'">
+                        <input type="radio" name="unload-dest" value="{{ s.id }}" class="accent-green-700 shrink-0">
+                        <div class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 text-xs font-black"
+                             style="background:hsl(var(--green-deep));color:hsl(var(--cream));">🏚</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold truncate" style="color:hsl(var(--foreground));">{{ s.name }}</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ s.crop }} · Capacity: {{ s.cap }}</p>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <p class="text-xs font-bold" style="color:hsl(var(--green-mid));">{{ s.fill }}% full</p>
+                            <div class="w-16 h-1.5 rounded-full mt-1 overflow-hidden" style="background:hsl(var(--border));">
+                                <div class="h-full rounded-full" style="width:{{ s.fill }}%;background:hsl(var(--green-mid));"></div>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-unload')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Start Unloading
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Service & Repair
+   ═══════════════════════════════════════════════ #}
+<div id="modal-service" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+        <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:hsl(var(--border));background:hsl(var(--green-deep));">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">🔧 Service & Repair</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">{{ contract.tool }}</p>
+            </div>
+            <button onclick="closeModal('modal-service')" class="p-1.5 rounded-lg" style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+            {# Tool health #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Tool condition</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">67% — Fair</span>
+                </div>
+                <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--border));">
+                    <div class="h-full rounded-full" style="width:67%;background:hsl(var(--gold));"></div>
+                </div>
+                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Next scheduled service in ~14 h of operation</p>
+            </div>
+            {# Service type #}
+            <div class="space-y-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Service type</p>
+                <div class="space-y-2">
+                    {% set service_types = [
+                        { id: 'oil',    label: 'Oil & Filter Change',     cost: 120,  time: '1 h',   icon: '🛢' },
+                        { id: 'full',   label: 'Full Service',             cost: 480,  time: '4 h',   icon: '🔧' },
+                        { id: 'repair', label: 'Repair Damage',            cost: 850,  time: '6–8 h', icon: '⚙️' },
+                        { id: 'blades', label: 'Replace Cutting Blades',   cost: 320,  time: '2 h',   icon: '🔩' },
+                        { id: 'tires',  label: 'Tyre Replacement',         cost: 650,  time: '3 h',   icon: '⭕' },
+                    ] %}
+                    {% for svc in service_types %}
+                    <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+                           style="border:1px solid hsl(var(--border));background:hsl(var(--muted));"
+                           onmouseover="this.style.borderColor='hsl(var(--green-mid))'"
+                           onmouseout="this.style.borderColor='hsl(var(--border))'">
+                        <input type="radio" name="service-type" value="{{ svc.id }}" class="accent-green-700 shrink-0">
+                        <span class="text-xl shrink-0">{{ svc.icon }}</span>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold" style="color:hsl(var(--foreground));">{{ svc.label }}</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Duration: {{ svc.time }}</p>
+                        </div>
+                        <span class="text-sm font-black shrink-0" style="color:hsl(var(--gold));">${{ svc.cost }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <textarea rows="2" placeholder="Additional notes for mechanic… (optional)"
+                      class="w-full px-4 py-2.5 rounded-xl text-sm outline-none resize-none"
+                      style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));"></textarea>
+        </div>
+        <div class="flex gap-3 px-6 py-4 border-t" style="border-color:hsl(var(--border));">
+            <button onclick="closeModal('modal-service')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Schedule Service</button>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════
+   MODAL — Emergency Stop
+   ═══════════════════════════════════════════════ #}
+<div id="modal-emergency" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--destructive)/0.4);">
+        <div class="px-6 py-5 text-center space-y-4">
+            <div class="h-16 w-16 rounded-full flex items-center justify-center mx-auto text-3xl"
+                 style="background:hsl(var(--destructive)/0.1);border:2px solid hsl(var(--destructive)/0.3);">🛑</div>
+            <div>
+                <h3 class="text-lg font-black" style="color:hsl(var(--destructive));font-family:'Playfair Display',serif;">Emergency Stop</h3>
+                <p class="text-sm mt-1" style="color:hsl(var(--muted-foreground));">This will immediately halt <strong style="color:hsl(var(--foreground));">{{ contract.tool }}</strong> and pause the contract. The driver will be notified.</p>
+            </div>
+            <div class="rounded-xl p-3 text-sm text-left space-y-1" style="background:hsl(var(--destructive)/0.06);border:1px solid hsl(var(--destructive)/0.2);">
+                <p class="font-bold" style="color:hsl(var(--destructive));">Reason for emergency stop</p>
+                <div class="space-y-1.5 mt-2">
+                    {% for reason in ['Mechanical failure', 'Safety hazard on field', 'Operator health issue', 'Weather conditions', 'Other'] %}
+                    <label class="flex items-center gap-2 cursor-pointer text-sm" style="color:hsl(var(--foreground));">
+                        <input type="radio" name="emergency-reason" value="{{ reason }}" class="accent-red-600 shrink-0">
+                        {{ reason }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <textarea rows="2" placeholder="Additional details…" class="w-full mt-2 px-3 py-2 rounded-lg text-sm outline-none resize-none"
+                          style="background:hsl(var(--muted));border:1px solid hsl(var(--border));color:hsl(var(--foreground));"></textarea>
+            </div>
+        </div>
+        <div class="flex gap-3 px-6 pb-5">
+            <button onclick="closeModal('modal-emergency')" class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">Cancel</button>
+            <button class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--destructive));color:#fff;">🛑 Stop Now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(id) {
+    var el = document.getElementById(id);
+    el.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    el.addEventListener('click', function backdropClose(e) {
+        if (e.target === el) { closeModal(id); el.removeEventListener('click', backdropClose); }
+    });
+}
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    document.body.style.overflow = '';
+}
+function filterList(inputId, listId) {
+    var q = document.getElementById(inputId).value.toLowerCase();
+    document.querySelectorAll('#' + listId + ' li[data-filter-name]').forEach(function(li) {
+        li.style.display = li.dataset.filterName.includes(q) ? '' : 'none';
+    });
+}
+var dropdownIds = ['dd-manage', 'dd-actions'];
+function toggleDropdown(id) {
+    var menu    = document.getElementById(id + '-menu');
+    var chevron = document.getElementById(id + '-chevron');
+    var isOpen  = !menu.classList.contains('hidden');
+    // close all first
+    dropdownIds.forEach(function(d) { closeDropdown(d); });
+    if (!isOpen) {
+        menu.classList.remove('hidden');
+        chevron.style.transform = 'rotate(180deg)';
+    }
+}
+function closeDropdown(id) {
+    var menu    = document.getElementById(id + '-menu');
+    var chevron = document.getElementById(id + '-chevron');
+    if (menu)    menu.classList.add('hidden');
+    if (chevron) chevron.style.transform = '';
+}
+document.addEventListener('click', function(e) {
+    dropdownIds.forEach(function(id) {
+        var wrapper = document.getElementById(id);
+        if (wrapper && !wrapper.contains(e.target)) closeDropdown(id);
+    });
+});
+
+(function () {
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+})();
+</script>
+
+{% endif %}
+{% endblock %}
+

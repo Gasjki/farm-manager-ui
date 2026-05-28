@@ -1,0 +1,5 @@
+acme_controllers:
+    resource:
+        path: ../src/AcmeDomain/Controller/
+        namespace: App\AcmeDomain\Controller
+    type: attribute

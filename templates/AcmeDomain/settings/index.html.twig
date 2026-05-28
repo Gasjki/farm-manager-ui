@@ -1,0 +1,656 @@
+{% extends 'base.html.twig' %}
+{% set profile = {
+    display_name: 'GreenAcresFarmer',
+    username:     'greenacresfarmer',
+    email:        'george@farmmanager.game',
+    country:      'Romania',
+    initials:     'GT',
+    level:        12,
+    current_xp:   8450,
+    xp_to_next:   10000,
+    money:        124500,
+    gems:         850,
+} %}
+{% block title %}Settings — Farm Manager{% endblock %}
+{% block body %}
+{% set nav_items = [
+    { label: 'Dashboard', href: path('dashboard'), children: [] },
+    { label: 'My Farm', href: '#', children: [
+        { label: 'Inventory',   href: '#' },
+        { label: 'Contracts',   href: path('contracts') },
+        { label: 'Drivers',     href: path('drivers') },
+        { label: 'Silos',       href: path('silos') },
+        { label: 'Fields',      href: path('fields') },
+    ]},
+    { label: 'Showroom', href: path('showroom'), children: [] },
+    { label: 'Markets',  href: path('markets'),  children: [] },
+    { label: 'Community', href: '#', children: [
+        { label: 'Users',         href: '#' },
+        { label: 'Partnerships',  href: '#' },
+        { label: 'Leaderboard',   href: '#' },
+    ]},
+] %}
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2 shrink-0">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1 flex-1 justify-center">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-sm leading-none">💎</span><span>{{ profile.gems }}</span>
+                </div>
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="14" height="14" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>{{ profile.money|number_format(0, '.', ',') }}</span>
+                </div>
+                <a href="{{ path('notifications') }}"
+                   class="relative flex items-center justify-center h-9 w-9 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black"
+                          style="background:hsl(var(--destructive));color:#fff;">2</span>
+                </a>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ profile.initials }}</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">{{ profile.display_name }}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <a href="{{ path('account') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </a>
+                        <a href="{{ path('achievements') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>Achievements</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">8/15</span>
+                        </a>
+                        <a href="{{ path('settings') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;background:hsl(var(--green-mid)/0.06);">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <a href="#"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold transition-all hover:brightness-110 group"
+                           style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));color:hsl(220 70% 70%);text-decoration:none;">
+                            <span class="flex items-center justify-center h-6 w-6 rounded-full text-base shrink-0 transition-transform group-hover:scale-110"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.25),hsl(270 70% 60% / 0.25));">💎</span>
+                            <span>Buy Gems</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">SHOP</span>
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                        aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    {# ── Page header ── #}
+    <div class="w-full" style="background:linear-gradient(135deg,hsl(var(--green-deep)) 0%,hsl(var(--green-mid)) 100%);">
+        <div class="max-w-7xl mx-auto px-5 py-8">
+            <div class="flex items-center gap-3">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl shrink-0"
+                     style="background:hsl(var(--cream) / 0.1);border:1px solid hsl(var(--cream) / 0.2);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Account Settings</h1>
+                    <p class="text-sm mt-0.5" style="color:hsl(var(--cream) / 0.7);">Manage your profile, security and account preferences</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {# ── Sidebar nav ── #}
+            <aside class="lg:col-span-1">
+                <div class="rounded-2xl overflow-hidden sticky top-24"
+                     style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="px-4 py-3" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <p class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Sections</p>
+                    </div>
+                    <nav class="flex flex-col py-2">
+                        <a href="#profile" onclick="scrollToSection('profile')"
+                           class="settings-nav-link flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.06)] active-section"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Profile
+                        </a>
+                        <a href="#email" onclick="scrollToSection('email')"
+                           class="settings-nav-link flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.06)]"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            Email Address
+                        </a>
+                        <a href="#country" onclick="scrollToSection('country')"
+                           class="settings-nav-link flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.06)]"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            Country
+                        </a>
+                        <a href="#password" onclick="scrollToSection('password')"
+                           class="settings-nav-link flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.06)]"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            Password
+                        </a>
+                        <div class="my-1.5 mx-4" style="border-top:1px solid hsl(var(--border));"></div>
+                        <a href="#danger" onclick="scrollToSection('danger')"
+                           class="settings-nav-link flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors hover:bg-[hsl(var(--destructive)/0.06)]"
+                           style="color:hsl(var(--destructive));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Danger Zone
+                        </a>
+                    </nav>
+                </div>
+            </aside>
+            {# ── Settings panels ── #}
+            <div class="lg:col-span-3 flex flex-col gap-6">
+                {# ── Profile / Username ── #}
+                <section id="profile" class="rounded-2xl overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <div>
+                            <h2 class="text-base font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Profile</h2>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Update your display name and username</p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-6 flex flex-col gap-5">
+                        {# Avatar row #}
+                        <div class="flex items-center gap-4">
+                            <div class="h-16 w-16 rounded-2xl border-2 flex items-center justify-center text-2xl font-black shrink-0"
+                                 style="border-color:hsl(var(--green-mid) / 0.4);background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                                {{ profile.initials }}
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-sm font-bold" style="color:hsl(var(--foreground));">{{ profile.display_name }}</p>
+                                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Level {{ profile.level }} · {{ profile.current_xp|number_format(0,'.', ',') }} XP</p>
+                                <button class="mt-1 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors hover:opacity-80"
+                                        style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    Upload avatar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Display Name</label>
+                                <input type="text"
+                                       value="{{ profile.display_name }}"
+                                       placeholder="Your display name"
+                                       class="w-full rounded-lg px-4 py-2.5 text-sm font-medium outline-none transition-all focus:ring-2"
+                                       style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));focus-ring-color:hsl(var(--green-mid));" />
+                                <p class="text-[11px]" style="color:hsl(var(--muted-foreground));">Shown publicly on leaderboards and markets.</p>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Username</label>
+                                <div class="flex items-center rounded-lg overflow-hidden" style="border:1px solid hsl(var(--border));">
+                                    <span class="px-3 py-2.5 text-sm font-bold shrink-0" style="background:hsl(var(--green-deep)/0.08);color:hsl(var(--muted-foreground));border-right:1px solid hsl(var(--border));">@</span>
+                                    <input type="text"
+                                           value="{{ profile.username }}"
+                                           placeholder="username"
+                                           class="flex-1 px-3 py-2.5 text-sm font-medium outline-none"
+                                           style="background:hsl(var(--muted));color:hsl(var(--foreground));" />
+                                </div>
+                                <p class="text-[11px]" style="color:hsl(var(--muted-foreground));">Used for tagging you in the community.</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                                    style="background:hsl(var(--green-mid));color:#fff;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                Save Profile
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                {# ── Email Address ── #}
+                <section id="email" class="rounded-2xl overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        <div>
+                            <h2 class="text-base font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Email Address</h2>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Change the email linked to your account</p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-6 flex flex-col gap-5">
+                        <div class="flex items-center gap-3 px-4 py-3 rounded-xl"
+                             style="background:hsl(var(--green-mid)/0.06);border:1px solid hsl(var(--green-mid)/0.2);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));shrink-0:true;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <p class="text-xs font-medium" style="color:hsl(var(--green-mid));">
+                                Current email: <strong>{{ profile.email }}</strong> — verified
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">New Email Address</label>
+                                <input type="email"
+                                       placeholder="new@email.com"
+                                       class="w-full rounded-lg px-4 py-2.5 text-sm font-medium outline-none transition-all"
+                                       style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Confirm New Email</label>
+                                <input type="email"
+                                       placeholder="new@email.com"
+                                       class="w-full rounded-lg px-4 py-2.5 text-sm font-medium outline-none transition-all"
+                                       style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+                            </div>
+                        </div>
+                        <p class="text-[11px]" style="color:hsl(var(--muted-foreground));">A verification link will be sent to your new email before the change takes effect.</p>
+                        <div class="flex justify-end pt-2">
+                            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                                    style="background:hsl(var(--green-mid));color:#fff;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                Update Email
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                {# ── Country ── #}
+                <section id="country" class="rounded-2xl overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <div>
+                            <h2 class="text-base font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Country</h2>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Set your country for leaderboard and market regions</p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-6 flex flex-col gap-5">
+                        <div class="flex flex-col gap-1.5 max-w-sm">
+                            <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Country</label>
+                            <div class="relative">
+                                <select class="w-full rounded-lg px-4 py-2.5 text-sm font-medium outline-none appearance-none cursor-pointer"
+                                        style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));">
+                                    {% set countries = [
+                                        'Argentina','Australia','Austria','Belgium','Brazil','Bulgaria','Canada','Chile','Colombia',
+                                        'Croatia','Czech Republic','Denmark','Estonia','Finland','France','Germany','Greece',
+                                        'Hungary','India','Ireland','Italy','Latvia','Lithuania','Luxembourg','Mexico','Netherlands',
+                                        'New Zealand','Norway','Poland','Portugal','Romania','Slovakia','Slovenia','South Africa',
+                                        'Spain','Sweden','Switzerland','Turkey','Ukraine','United Kingdom','United States','Uruguay'
+                                    ] %}
+                                    {% for country in countries %}
+                                    <option value="{{ country }}" {{ country == profile.country ? 'selected' : '' }}>{{ country }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
+                            </div>
+                            <p class="text-[11px]" style="color:hsl(var(--muted-foreground));">Your country is visible on your public profile and affects regional leaderboard rankings.</p>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                                    style="background:hsl(var(--green-mid));color:#fff;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                Save Country
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                {# ── Password ── #}
+                <section id="password" class="rounded-2xl overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <div>
+                            <h2 class="text-base font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Change Password</h2>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Keep your account secure with a strong password</p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-6 flex flex-col gap-5">
+                        <div class="flex flex-col gap-4 max-w-md">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Current Password</label>
+                                <div class="relative">
+                                    <input type="password"
+                                           id="current-password"
+                                           placeholder="••••••••"
+                                           class="w-full rounded-lg px-4 py-2.5 pr-10 text-sm font-medium outline-none transition-all"
+                                           style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+                                    <button type="button" onclick="togglePassword('current-password', this)"
+                                            class="absolute inset-y-0 right-3 flex items-center" style="color:hsl(var(--muted-foreground));">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">New Password</label>
+                                <div class="relative">
+                                    <input type="password"
+                                           id="new-password"
+                                           placeholder="••••••••"
+                                           oninput="checkPasswordStrength(this.value)"
+                                           class="w-full rounded-lg px-4 py-2.5 pr-10 text-sm font-medium outline-none transition-all"
+                                           style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+                                    <button type="button" onclick="togglePassword('new-password', this)"
+                                            class="absolute inset-y-0 right-3 flex items-center" style="color:hsl(var(--muted-foreground));">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                                {# Password strength bar #}
+                                <div class="flex flex-col gap-1 mt-1">
+                                    <div class="flex gap-1">
+                                        <div id="strength-bar-1" class="h-1.5 flex-1 rounded-full" style="background:hsl(var(--border));"></div>
+                                        <div id="strength-bar-2" class="h-1.5 flex-1 rounded-full" style="background:hsl(var(--border));"></div>
+                                        <div id="strength-bar-3" class="h-1.5 flex-1 rounded-full" style="background:hsl(var(--border));"></div>
+                                        <div id="strength-bar-4" class="h-1.5 flex-1 rounded-full" style="background:hsl(var(--border));"></div>
+                                    </div>
+                                    <p id="strength-label" class="text-[11px]" style="color:hsl(var(--muted-foreground));">Minimum 8 characters, mix of letters and numbers recommended.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Confirm New Password</label>
+                                <div class="relative">
+                                    <input type="password"
+                                           id="confirm-password"
+                                           placeholder="••••••••"
+                                           class="w-full rounded-lg px-4 py-2.5 pr-10 text-sm font-medium outline-none transition-all"
+                                           style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+                                    <button type="button" onclick="togglePassword('confirm-password', this)"
+                                            class="absolute inset-y-0 right-3 flex items-center" style="color:hsl(var(--muted-foreground));">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                                    style="background:hsl(var(--green-mid));color:#fff;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                Update Password
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                {# ── Danger Zone ── #}
+                <section id="danger" class="rounded-2xl overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--destructive) / 0.35);box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-6 py-4"
+                         style="border-bottom:1px solid hsl(var(--destructive) / 0.2);background:hsl(var(--destructive) / 0.04);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div>
+                            <h2 class="text-base font-black" style="color:hsl(var(--destructive));font-family:'Playfair Display',serif;">Danger Zone</h2>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Irreversible actions that permanently affect your account</p>
+                        </div>
+                    </div>
+                    <div class="px-6 py-6 flex flex-col gap-4">
+                        {# Warning banner #}
+                        <div class="flex items-start gap-3 px-4 py-3 rounded-xl"
+                             style="background:hsl(var(--destructive)/0.06);border:1px solid hsl(var(--destructive)/0.2);">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0" style="color:hsl(var(--destructive));"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <p class="text-xs font-medium leading-relaxed" style="color:hsl(var(--destructive));">
+                                Deleting your account will permanently remove all your data — tools, drivers, contracts, fields, silos and achievements. This action <strong>cannot be undone</strong>.
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl"
+                             style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                            <div class="flex flex-col gap-1">
+                                <p class="text-sm font-black" style="color:hsl(var(--foreground));">Delete Account</p>
+                                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Once you delete your account, there is no going back. All game progress will be lost forever.</p>
+                            </div>
+                            <button id="open-delete-modal"
+                                    class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                                    style="background:hsl(var(--destructive));color:#fff;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                                Delete My Account
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>{# /panels #}
+        </div>
+    </main>
+</div>
+{# ── Delete Account Confirmation Modal ── #}
+<div id="delete-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--destructive)/0.35);">
+        {# Modal header #}
+        <div class="flex items-center gap-3 px-6 py-5" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--destructive)/0.06);">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                 style="background:hsl(var(--destructive)/0.12);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-base font-black" style="color:hsl(var(--destructive));font-family:'Playfair Display',serif;">Delete Account</h3>
+                <p class="text-xs" style="color:hsl(var(--muted-foreground));">This action is permanent and cannot be undone</p>
+            </div>
+            <button id="close-delete-modal" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--muted))]"
+                    style="color:hsl(var(--muted-foreground));">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        {# Modal body #}
+        <div class="px-6 py-6 flex flex-col gap-5">
+            <p class="text-sm leading-relaxed" style="color:hsl(var(--foreground));">
+                You are about to permanently delete the account <strong>{{ profile.display_name }}</strong>.
+                All your tools, drivers, contracts, fields, silos and achievements will be lost.
+            </p>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">
+                    Type <span style="color:hsl(var(--destructive));">DELETE</span> to confirm
+                </label>
+                <input type="text"
+                       id="delete-confirm-input"
+                       placeholder="DELETE"
+                       oninput="checkDeleteConfirm(this.value)"
+                       class="w-full rounded-lg px-4 py-2.5 text-sm font-bold outline-none transition-all"
+                       style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-black uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Password</label>
+                <input type="password"
+                       placeholder="Enter your password to confirm"
+                       class="w-full rounded-lg px-4 py-2.5 text-sm font-medium outline-none transition-all"
+                       style="background:hsl(var(--muted));color:hsl(var(--foreground));border:1px solid hsl(var(--border));" />
+            </div>
+        </div>
+        {# Modal footer #}
+        <div class="flex items-center justify-end gap-3 px-6 py-4" style="border-top:1px solid hsl(var(--border));">
+            <button id="cancel-delete-modal"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-80"
+                    style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                Cancel
+            </button>
+            <button id="confirm-delete-btn"
+                    disabled
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    style="background:hsl(var(--destructive));color:#fff;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Permanently Delete
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    /* ── Navbar toggles ── */
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+    /* ── Delete modal ── */
+    var openBtn    = document.getElementById('open-delete-modal');
+    var modal      = document.getElementById('delete-modal');
+    var closeBtn   = document.getElementById('close-delete-modal');
+    var cancelBtn  = document.getElementById('cancel-delete-modal');
+    openBtn.addEventListener('click', function () { modal.classList.remove('hidden'); });
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.getElementById('delete-confirm-input').value = '';
+        document.getElementById('confirm-delete-btn').disabled = true;
+    }
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    /* ── Password toggle ── */
+    window.togglePassword = function (inputId, btn) {
+        var input = document.getElementById(inputId);
+        input.type = input.type === 'password' ? 'text' : 'password';
+    };
+    /* ── Password strength ── */
+    window.checkPasswordStrength = function (val) {
+        var bars  = [1, 2, 3, 4].map(function (i) { return document.getElementById('strength-bar-' + i); });
+        var label = document.getElementById('strength-label');
+        var strength = 0;
+        if (val.length >= 8) strength++;
+        if (/[A-Z]/.test(val)) strength++;
+        if (/[0-9]/.test(val)) strength++;
+        if (/[^A-Za-z0-9]/.test(val)) strength++;
+        var colors   = ['#ef4444', '#f97316', '#eab308', '#22c55e'];
+        var labels   = ['Too weak', 'Weak', 'Good', 'Strong'];
+        bars.forEach(function (bar, idx) {
+            bar.style.background = idx < strength ? colors[strength - 1] : 'hsl(var(--border))';
+        });
+        label.textContent = val.length === 0 ? 'Minimum 8 characters, mix of letters and numbers recommended.' : labels[strength - 1] || 'Too weak';
+        label.style.color = val.length === 0 ? 'hsl(var(--muted-foreground))' : colors[strength - 1] || colors[0];
+    };
+    /* ── Delete confirm ── */
+    window.checkDeleteConfirm = function (val) {
+        document.getElementById('confirm-delete-btn').disabled = val !== 'DELETE';
+    };
+    /* ── Sidebar nav active state ── */
+    var navLinks = document.querySelectorAll('.settings-nav-link');
+    navLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+            navLinks.forEach(function (l) {
+                l.style.removeProperty('background');
+                l.style.removeProperty('color');
+                l.style.removeProperty('font-weight');
+            });
+        });
+    });
+    /* ── Scroll spy ── */
+    window.scrollToSection = function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+            var top = el.getBoundingClientRect().top + window.scrollY - 100;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+        return false;
+    };
+})();
+</script>
+{% endblock %}

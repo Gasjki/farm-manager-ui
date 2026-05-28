@@ -1,0 +1,86 @@
+doctrine:
+    dbal:
+      default_connection: default
+      connections:
+        default: &CONNECTION_DEFAULT
+          dbname: '%env(DATABASE_NAME)%'
+          host: '%env(DATABASE_HOST)%'
+          port: '%env(DATABASE_PORT)%'
+          user: '%env(DATABASE_USER)%'
+          password: '%env(DATABASE_PASSWORD)%'
+          profiling_collect_backtrace: '%kernel.debug%'
+          use_savepoints: true
+          server_version: '8.1'
+          charset: utf8mb4
+          default_table_options:
+            charset: utf8mb4
+            collate: utf8mb4_unicode_ci
+        replica:
+          <<: *CONNECTION_DEFAULT
+          host: '%env(DATABASE_REPLICA_HOST)%'
+    orm:
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        default_entity_manager: default
+        controller_resolver:
+          auto_mapping: false
+        entity_managers:
+            default: &DEFAULT_ENTITY_MANAGER
+                connection: default
+                auto_mapping: true
+                report_fields_where_declared: true
+                validate_xml_mapping: true
+                naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+                mappings: &DEFAULT_ENTITY_MAPPINGS
+                    AcmeDomain:
+                        type: attribute
+                        is_bundle: false
+                        dir: '%kernel.project_dir%/src/AcmeDomain/Entity'
+                        prefix: 'App\AcmeDomain\Entity'
+                        alias: App\AcmeDomain
+            replica: &REPLICA_ENTITY_MANAGER
+                <<: *DEFAULT_ENTITY_MANAGER
+                connection: replica
+                auto_mapping: false
+                mappings: &REPLICA_ENTITY_MAPPINGS
+                  <<: *DEFAULT_ENTITY_MAPPINGS
+
+when@test:
+    doctrine:
+        dbal:
+            # "TEST_TOKEN" is typically set by ParaTest
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            metadata_cache_driver:
+                type: pool
+                pool: doctrine.metadata_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+            query_cache_driver:
+                type: pool
+                pool: doctrine.query_cache_pool
+
+    framework:
+        cache:
+            pools:
+                # See https://www.doctrine-project.org/projects/doctrine-orm/en/2.14/reference/caching.html#metadata-cache
+                doctrine.metadata_cache_pool:
+                    adapter: cache.adapter.redis
+                    provider: snc_redis.doctrine_metadata_cache
+                    default_lifetime: 86400
+                # See https://www.doctrine-project.org/projects/doctrine-orm/en/2.14/reference/caching.html#query-cache
+                doctrine.result_cache_pool:
+                    adapter: cache.adapter.redis
+                    provider: snc_redis.doctrine_result_cache
+                    default_lifetime: 600
+                # See https://www.doctrine-project.org/projects/doctrine-orm/en/2.14/reference/caching.html#query-cache
+                doctrine.query_cache_pool:
+                    adapter: cache.adapter.redis
+                    provider: snc_redis.doctrine_query_cache
+                    default_lifetime: 3600

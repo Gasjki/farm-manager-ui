@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* Farm Manager Game — Design System */
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-farm-green-deep: hsl(var(--green-deep));
+  --color-farm-green-mid: hsl(var(--green-mid));
+  --color-farm-green-light: hsl(var(--green-light));
+  --color-farm-brown-dark: hsl(var(--brown-dark));
+  --color-farm-brown-mid: hsl(var(--brown-mid));
+  --color-farm-brown-light: hsl(var(--brown-light));
+  --color-farm-gem: hsl(var(--gem));
+  --color-farm-gold: hsl(var(--gold));
+  --color-farm-gold-light: hsl(var(--gold-light));
+  --color-farm-cream: hsl(var(--cream));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  :root {
+    --background: 52 40% 96%;
+    --foreground: 25 55% 14%;
+    --card: 48 35% 92%;
+    --card-foreground: 25 55% 14%;
+    --popover: 48 35% 92%;
+    --popover-foreground: 25 55% 14%;
+    --primary: 140 55% 22%;
+    --primary-foreground: 52 40% 96%;
+    --secondary: 25 55% 28%;
+    --secondary-foreground: 52 40% 96%;
+    --muted: 48 20% 85%;
+    --muted-foreground: 25 30% 42%;
+    --accent: 38 88% 50%;
+    --accent-foreground: 25 55% 14%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 52 40% 96%;
+    --border: 38 25% 78%;
+    --input: 38 25% 78%;
+    --ring: 140 55% 22%;
+    --radius: 0.75rem;
+
+    --green-deep:   140 65% 15%;
+    --green-mid:    140 55% 22%;
+    --green-light:  130 45% 42%;
+    --brown-dark:   25 60% 18%;
+    --brown-mid:    25 55% 28%;
+    --brown-light:  30 50% 55%;
+    --gold:         38 88% 50%;
+    --gold-light:   45 92% 70%;
+    --cream:        52 40% 96%;
+    --gem:          220 70% 65%;
+
+    --gradient-hero: linear-gradient(
+      to bottom,
+      hsl(140 65% 15% / 0.55) 0%,
+      hsl(25 60% 18% / 0.75) 100%
+    );
+    --gradient-section: linear-gradient(
+      135deg,
+      hsl(52 40% 96%) 0%,
+      hsl(130 30% 88%) 100%
+    );
+    --gradient-card: linear-gradient(
+      145deg,
+      hsl(48 35% 92%) 0%,
+      hsl(130 25% 86%) 100%
+    );
+    --gradient-cta: linear-gradient(
+      135deg,
+      hsl(140 55% 22%) 0%,
+      hsl(140 65% 15%) 100%
+    );
+
+    --shadow-card: 0 4px 24px -4px hsl(25 55% 14% / 0.14);
+    --shadow-btn:  0 6px 20px -4px hsl(140 55% 22% / 0.45);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Lato', sans-serif;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    background: hsl(var(--gold));
+    color: hsl(var(--brown-dark));
+    box-shadow: var(--shadow-btn);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .btn-gold:hover {
+    box-shadow: 0 0 0 4px hsl(var(--gold) / 0.35), var(--shadow-btn);
+    transform: translateY(-1px);
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  .animate-sway {
+    animation: sway 3s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50%       { transform: rotate(2deg); }
+  }
+}

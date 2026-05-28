@@ -1,0 +1,63 @@
+.image-build-nginx:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - >-
+      /kaniko/executor
+      --context $CI_PROJECT_DIR
+      --dockerfile $CI_PROJECT_DIR/automation/.docker/nginx/Dockerfile
+      --destination $CI_REGISTRY_IMAGE/sandbox-nginx:$EDITION_NAME-$CI_COMMIT_REF_SLUG
+      --cache=true
+  only:
+    - merge_requests
+    - main
+
+.image-build-php:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    COMPOSER_EXTRA_FLAGS: ""
+    YARN_EXTRA_FLAGS: ""
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - >-
+      /kaniko/executor
+      --context $CI_PROJECT_DIR
+      --dockerfile $CI_PROJECT_DIR/automation/.docker/php/Dockerfile
+      --target ${TARGET_STAGE}
+      --build-arg COMPOSER_EXTRA_FLAGS=${COMPOSER_EXTRA_FLAGS}
+      --build-arg YARN_EXTRA_FLAGS=${YARN_EXTRA_FLAGS}
+      --destination $CI_REGISTRY_IMAGE/sandbox-php:$EDITION_NAME-$CI_COMMIT_REF_SLUG
+      --cache=true
+  only:
+    - merge_requests
+    - main
+
+build-image-nginx-dev:
+  extends: .image-build-nginx
+  variables:
+    EDITION_NAME: dev
+
+build-image-nginx-prod:
+  extends: .image-build-nginx
+  variables:
+    EDITION_NAME: prod
+
+build-image-php-dev:
+  extends: .image-build-php
+  variables:
+    TARGET_STAGE: final-dev
+    EDITION_NAME: dev
+
+build-image-php-prod:
+  extends: .image-build-php
+  variables:
+    TARGET_STAGE: final-prod
+    EDITION_NAME: prod
+    COMPOSER_EXTRA_FLAGS: "--no-dev"
+    YARN_EXTRA_FLAGS: "--only=prod"

@@ -1,0 +1,91 @@
+services:
+  nginx:
+    build:
+      context: ../../
+      dockerfile: ./automation/.docker/nginx/Dockerfile
+    volumes:
+      - '../../:/var/www/html:ro'
+    restart: 'on-failure:5'
+    networks:
+      - proxy
+      - internal
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=web'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${APP_HOSTNAME}`)'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.entrypoints=websecure'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.rule=Host(`${APP_HOSTNAME}`)'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-secure.tls=true'
+      - 'traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=80'
+    depends_on:
+      - php
+
+  php:
+    build:
+      context: ../../
+      dockerfile: ./automation/.docker/php/Dockerfile
+      target: final-dev
+    volumes:
+      - '../../:/var/www/html'
+    environment:
+      - 'APP_ENV=dev'
+      - 'APP_SECRET=d8bde551a92c6e25bb4dd91f683ff475'
+      - 'REDIS_URL=redis://${REDIS_HOST}:${REDIS_PORT}'
+      - 'DATABASE_HOST=${DATABASE_HOST}'
+      - 'DATABASE_REPLICA_HOST=${DATABASE_REPLICA_HOST}'
+      - 'DATABASE_PORT=${DATABASE_PORT}'
+      - 'DATABASE_USER=${DATABASE_USER}'
+      - 'DATABASE_PASSWORD=${DATABASE_PASSWORD}'
+      - 'DATABASE_NAME=${DATABASE_NAME}'
+    networks:
+      - internal
+    restart: 'on-failure:5'
+
+  mysql:
+    image: 'mysql:8.1'
+    command:
+      - '--default-authentication-plugin=mysql_native_password'
+      - '--lower_case_table_names=1'
+    volumes:
+      - 'mysql-data:/var/lib/mysql:delegated'
+    ports:
+      - '${MYSQL_LOCAL_PORT}:3306'
+    environment:
+      - 'MYSQL_ROOT_PASSWORD=${DATABASE_PASSWORD}'
+      - 'MYSQL_DATABASE=${DATABASE_NAME}'
+    networks:
+      - internal
+    restart: 'on-failure:5'
+
+  redis:
+    image: 'redis:7.2.3-alpine'
+    restart: 'on-failure:5'
+    networks:
+      - internal
+
+  rediscommander:
+    image: rediscommander/redis-commander
+    environment:
+      - 'REDIS_HOSTS=local:${REDIS_HOST}:${REDIS_PORT}'
+    restart: 'on-failure:5'
+    networks:
+      - proxy
+      - internal
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-rediscomm.entrypoints=websecure'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-rediscomm.rule=Host(`redisui-${APP_HOSTNAME}`)'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-rediscomm.tls=true'
+      - 'traefik.http.services.${COMPOSE_PROJECT_NAME}-rediscomm.loadbalancer.server.port=8081'
+    depends_on:
+      - redis
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  proxy:
+    external: true
+  internal:
+    external: false

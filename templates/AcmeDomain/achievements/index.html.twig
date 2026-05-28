@@ -1,0 +1,581 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Achievements — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard', href: path('dashboard'), children: [] },
+    { label: 'My Farm', href: '#', children: [
+        { label: 'Inventory',   href: '#' },
+        { label: 'Contracts',   href: path('contracts') },
+        { label: 'Drivers',     href: path('drivers') },
+        { label: 'Silos',       href: '#' },
+        { label: 'Fields',      href: path('fields') },
+    ]},
+    { label: 'Showroom', href: path('showroom'), children: [] },
+    { label: 'Markets',  href: path('markets'),  children: [] },
+    { label: 'Community', href: '#', children: [
+        { label: 'Users',         href: '#' },
+        { label: 'Partnerships',  href: '#' },
+        { label: 'Leaderboard',   href: '#' },
+    ]},
+] %}
+
+{% set unread_total = 2 %}
+
+{#
+    Achievement shape:
+    id, category, icon (emoji), title, description,
+    unlocked (bool), unlocked_at (string|null),
+    rarity: 'common' | 'rare' | 'epic' | 'legendary'
+#}
+{% set achievements = [
+
+    {
+        id: 'joined',
+        category: 'Milestone',
+        icon: '🌱',
+        title: 'First Furrow',
+        description: 'Joined Farm Manager and started your agricultural journey.',
+        unlocked: true,
+        unlocked_at: 'Mar 9, 2024',
+        rarity: 'common',
+        xp: 100
+    },
+    {
+        id: 'first_partnership',
+        category: 'Milestone',
+        icon: '🤝',
+        title: 'Better Together',
+        description: 'Joined your first partnership and proved that farming is a team sport.',
+        unlocked: true,
+        unlocked_at: 'Apr 22, 2024',
+        rarity: 'rare',
+        xp: 500
+    },
+
+    {
+        id: 'first_tractor',
+        category: 'Tractors',
+        icon: '🚜',
+        title: 'Iron Horse',
+        description: 'Purchased your first tractor and put it to work on the field.',
+        unlocked: true,
+        unlocked_at: 'Mar 15, 2024',
+        rarity: 'common',
+        xp: 150
+    },
+    {
+        id: 'tractors_5',
+        category: 'Tractors',
+        icon: '🚜',
+        title: 'Small Fleet',
+        description: 'Expanded your garage to 5 tractors. The fields won\'t know what hit them.',
+        unlocked: true,
+        unlocked_at: 'Jul 3, 2024',
+        rarity: 'rare',
+        xp: 750
+    },
+    {
+        id: 'tractors_10',
+        category: 'Tractors',
+        icon: '🚜',
+        title: 'Tractor Baron',
+        description: 'Amassed a fleet of 10 tractors. Your neighbours are impressed.',
+        unlocked: true,
+        unlocked_at: 'Jul 3, 2024',
+        rarity: 'epic',
+        xp: 2000
+    },
+
+    {
+        id: 'first_harvester',
+        category: 'Harvesters',
+        icon: '🌾',
+        title: 'Reaper\'s Debut',
+        description: 'Purchased your first harvester and brought in your first crop.',
+        unlocked: true,
+        unlocked_at: 'May 1, 2024',
+        rarity: 'common',
+        xp: 150
+    },
+    {
+        id: 'harvesters_5',
+        category: 'Harvesters',
+        icon: '🌾',
+        title: 'Harvest Brigade',
+        description: 'Lined up 5 harvesters. Your silos fill up faster than ever.',
+        unlocked: false,
+        unlocked_at: null,
+        rarity: 'rare',
+        xp: 750
+    },
+    {
+        id: 'harvesters_10',
+        category: 'Harvesters',
+        icon: '🌾',
+        title: 'Lord of the Harvest',
+        description: 'Deployed 10 harvesters across your fields. A true harvest empire.',
+        unlocked: true,
+        unlocked_at: 'Mar 20, 2024',
+        rarity: 'legendary',
+        xp: 5000
+    },
+
+    {
+        id: 'first_field',
+        category: 'Fields',
+        icon: '🌍',
+        title: 'Landowner',
+        description: 'Purchased your first field and staked your claim on the land.',
+        unlocked: true,
+        unlocked_at: 'Mar 20, 2024',
+        rarity: 'common',
+        xp: 200
+    },
+    {
+        id: 'fields_5',
+        category: 'Fields',
+        icon: '🌍',
+        title: 'Estate Builder',
+        description: 'Acquired 5 fields. Your farm is starting to look like a proper estate.',
+        unlocked: true,
+        unlocked_at: 'Aug 14, 2024',
+        rarity: 'rare',
+        xp: 1000
+    },
+    {
+        id: 'fields_10',
+        category: 'Fields',
+        icon: '🌍',
+        title: 'Agrarian Empire',
+        description: 'Owned 10 fields simultaneously. The land is yours to command.',
+        unlocked: false,
+        unlocked_at: null,
+        rarity: 'epic',
+        xp: 2500
+    },
+
+    {
+        id: 'level_5',
+        category: 'Levels',
+        icon: '⭐',
+        title: 'Apprentice Farmer',
+        description: 'Reached Level 5. You know your way around a tractor now.',
+        unlocked: true,
+        unlocked_at: 'Jun 10, 2024',
+        rarity: 'common',
+        xp: 300
+    },
+    {
+        id: 'level_10',
+        category: 'Levels',
+        icon: '🌟',
+        title: 'Seasoned Grower',
+        description: 'Reached Level 10. Your crops and contracts speak for themselves.',
+        unlocked: true,
+        unlocked_at: 'Sep 28, 2024',
+        rarity: 'rare',
+        xp: 1500
+    },
+    {
+        id: 'level_15',
+        category: 'Levels',
+        icon: '💫',
+        title: 'Master of the Fields',
+        description: 'Reached Level 15. Few farmers ever make it this far.',
+        unlocked: false,
+        unlocked_at: null,
+        rarity: 'epic',
+        xp: 3500
+    },
+    {
+        id: 'level_20',
+        category: 'Levels',
+        icon: '👑',
+        title: 'Legendary Farmer',
+        description: 'Reached Level 20. You stand at the very top of the farming world.',
+        unlocked: false,
+        unlocked_at: null,
+        rarity: 'legendary',
+        xp: 10000
+    },
+] %}
+
+{% set categories = ['Milestone', 'Tractors', 'Harvesters', 'Fields', 'Levels'] %}
+
+{% set rarity_styles = {
+    common:    { label: 'Common',    bg: 'hsl(var(--muted))',              border: 'hsl(var(--border))',             badge_bg: 'hsl(var(--muted))',              badge_color: 'hsl(var(--muted-foreground))', glow: 'none' },
+    rare:      { label: 'Rare',      bg: 'hsl(210 80% 55% / 0.08)',        border: 'hsl(210 80% 55% / 0.4)',         badge_bg: 'hsl(210 80% 55% / 0.15)',        badge_color: 'hsl(210 80% 65%)',            glow: '0 0 16px hsl(210 80% 55% / 0.25)' },
+    epic:      { label: 'Epic',      bg: 'hsl(270 70% 60% / 0.08)',        border: 'hsl(270 70% 60% / 0.4)',         badge_bg: 'hsl(270 70% 60% / 0.15)',        badge_color: 'hsl(270 70% 72%)',            glow: '0 0 16px hsl(270 70% 60% / 0.3)'  },
+    legendary: { label: 'Legendary', bg: 'hsl(var(--gold) / 0.08)',        border: 'hsl(var(--gold) / 0.5)',         badge_bg: 'hsl(var(--gold) / 0.18)',        badge_color: 'hsl(var(--gold))',            glow: '0 0 20px hsl(var(--gold) / 0.35)' },
+} %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+
+            {# Brand #}
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2 shrink-0">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            {# Desktop nav #}
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1 flex-1 justify-center">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            {# Right-side controls #}
+            <div class="flex items-center gap-2 shrink-0">
+
+                {# Gems #}
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-sm leading-none">💎</span><span>850</span>
+                </div>
+
+                {# Money #}
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sm:w-5 sm:h-5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+
+                {# Notification bell #}
+                <div class="relative flex items-center justify-center h-9 w-9 rounded-lg" style="color:hsl(var(--cream) / 0.85);">
+                    <a href="{{ path('notifications') }}" class="relative flex items-center justify-center h-9 w-9">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        {% if unread_total > 0 %}
+                        <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black"
+                              style="background:hsl(var(--destructive));color:#fff;">{{ unread_total }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+
+                {# User dropdown #}
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <a href="{{ path('achievements') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;background:hsl(var(--green-mid)/0.06);">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>Achievements</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">8/15</span>
+                        </a>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Help & Support
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        {# Buy Gems #}
+                        <a href="#"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold transition-all hover:brightness-110 group"
+                           style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));color:hsl(220 70% 70%);text-decoration:none;">
+                            <span class="flex items-center justify-center h-6 w-6 rounded-full text-base shrink-0 transition-transform group-hover:scale-110"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.25),hsl(270 70% 60% / 0.25));">💎</span>
+                            <span>Buy Gems</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">SHOP</span>
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                {# Mobile hamburger #}
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                        aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav drawer ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}"
+                           class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}"
+                   class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main content ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-10">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Achievements</h1>
+                <div class="mt-1 flex flex-wrap items-center gap-3">
+                    {% set unlocked_count = achievements|filter(a => a.unlocked)|length %}
+                    {% set total_xp_earned = 0 %}
+                    {% for a in achievements %}{% if a.unlocked %}{% set total_xp_earned = total_xp_earned + a.xp %}{% endif %}{% endfor %}
+                    <p class="text-sm" style="color:hsl(var(--muted-foreground));">{{ unlocked_count }} of {{ achievements|length }} unlocked</p>
+                    <span class="inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full"
+                          style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                        ⚡ {{ total_xp_earned|number_format(0, '.', ',') }} XP earned
+                    </span>
+                </div>
+            </div>
+            {# Progress bar #}
+            <div class="flex flex-col gap-1.5 sm:items-end sm:min-w-[220px]">
+                <div class="flex items-center justify-between w-full sm:justify-end gap-3 text-xs font-bold" style="color:hsl(var(--muted-foreground));">
+                    <span>Overall progress</span>
+                    <span style="color:hsl(var(--green-mid));">{{ ((unlocked_count / achievements|length) * 100)|round }}%</span>
+                </div>
+                <div class="w-full sm:w-56 h-2.5 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                    <div class="h-full rounded-full transition-all"
+                         style="width:{{ ((unlocked_count / achievements|length) * 100)|round }}%;background:linear-gradient(90deg,hsl(var(--green-deep)),hsl(var(--green-mid)));"></div>
+                </div>
+            </div>
+        </div>
+
+        {# Legend #}
+        <div class="flex flex-wrap items-center gap-3">
+            {% for key, rs in rarity_styles %}
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full"
+                  style="background:{{ rs.badge_bg }};color:{{ rs.badge_color }};border:1px solid {{ rs.border }};">
+                {{ rs.label }}
+            </span>
+            {% endfor %}
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full ml-auto"
+                  style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                🔒 = Locked
+            </span>
+        </div>
+
+        {# ── Categories ── #}
+        {% for cat in categories %}
+        {% set cat_achievements = achievements|filter(a => a.category == cat) %}
+        <section class="space-y-4">
+
+            {# Category heading #}
+            <div class="flex items-center gap-3">
+                <h2 class="text-lg font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">{{ cat }}</h2>
+                {% set cat_unlocked = cat_achievements|filter(a => a.unlocked)|length %}
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:hsl(var(--green-mid)/0.12);color:hsl(var(--green-mid));">
+                    {{ cat_unlocked }}/{{ cat_achievements|length }}
+                </span>
+                <div class="flex-1 h-px" style="background:hsl(var(--border));"></div>
+            </div>
+
+            {# Achievement grid #}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for a in cat_achievements %}
+                {% set rs = rarity_styles[a.rarity] %}
+                <div class="relative rounded-2xl border p-5 flex flex-col gap-3 transition-all duration-200
+                            {% if a.unlocked %}hover:scale-[1.02]{% else %}opacity-60{% endif %}"
+                     style="background:{{ a.unlocked ? rs.bg : 'hsl(var(--muted))' }};
+                            border-color:{{ a.unlocked ? rs.border : 'hsl(var(--border))' }};
+                            box-shadow:{{ a.unlocked ? rs.glow : 'none' }};">
+
+                    {# Locked overlay icon #}
+                    {% if not a.unlocked %}
+                    <div class="absolute top-4 right-4">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));opacity:0.5;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    {% endif %}
+
+                    {# Rarity badge #}
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+                              style="background:{{ rs.badge_bg }};color:{{ rs.badge_color }};border:1px solid {{ rs.border }};">
+                            {{ rs.label }}
+                        </span>
+                        {% if a.unlocked %}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><polyline points="20 6 9 17 4 12"/></svg>
+                        {% endif %}
+                    </div>
+
+                    {# Icon + Title #}
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl
+                                    {% if a.unlocked %}
+                                    {% if a.rarity == 'legendary' %}achievement-pulse-gold
+                                    {% elseif a.rarity == 'epic' %}achievement-pulse-epic
+                                    {% elseif a.rarity == 'rare' %}achievement-pulse-rare
+                                    {% endif %}
+                                    {% endif %}"
+                             style="background:{{ a.unlocked ? rs.badge_bg : 'hsl(var(--border))' }};
+                                    border:2px solid {{ a.unlocked ? rs.border : 'hsl(var(--border))' }};">
+                            {% if a.unlocked %}{{ a.icon }}{% else %}❓{% endif %}
+                        </div>
+                        <div class="flex flex-col gap-0.5 min-w-0">
+                            <span class="font-black text-base leading-tight" style="color:hsl(var(--foreground));">{{ a.title }}</span>
+                            <span class="text-xs font-bold" style="color:{{ rs.badge_color }};">{{ cat }}</span>
+                        </div>
+                    </div>
+
+                    {# Description #}
+                    <p class="text-sm leading-relaxed" style="color:hsl(var(--muted-foreground));">
+                        {% if a.unlocked %}{{ a.description }}{% else %}Keep playing to unlock this achievement.{% endif %}
+                    </p>
+
+                    {# Unlocked date footer #}
+                    <div class="mt-auto pt-2 flex items-center justify-between gap-2 flex-wrap" style="border-top:1px solid {{ rs.border }};">
+                        {# XP reward #}
+                        <span class="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--gold) / {{ a.unlocked ? '0.18' : '0.08' }});color:hsl(var(--gold));">
+                            ⚡ +{{ a.xp|number_format(0, '.', ',') }} XP
+                        </span>
+                        {% if a.unlocked and a.unlocked_at %}
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium" style="color:hsl(var(--muted-foreground));">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            {{ a.unlocked_at }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+
+    </main>
+</div>
+
+<style>
+@keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--gold) / 0.5); }
+    50%       { box-shadow: 0 0 0 8px hsl(var(--gold) / 0); }
+}
+@keyframes pulse-epic {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(270 70% 60% / 0.5); }
+    50%       { box-shadow: 0 0 0 8px hsl(270 70% 60% / 0); }
+}
+@keyframes pulse-rare {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(210 80% 55% / 0.5); }
+    50%       { box-shadow: 0 0 0 8px hsl(210 80% 55% / 0); }
+}
+.achievement-pulse-gold { animation: pulse-gold 2.5s ease-in-out infinite; }
+.achievement-pulse-epic  { animation: pulse-epic  2.5s ease-in-out infinite; }
+.achievement-pulse-rare  { animation: pulse-rare  2.5s ease-in-out infinite; }
+</style>
+
+<script>
+(function () {
+    // Mobile nav
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    // Desktop dropdowns
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    // User menu
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+})();
+</script>
+
+{% endblock %}
+

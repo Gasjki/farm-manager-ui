@@ -1,0 +1,29 @@
+###############################################################################
+#
+# CI pipeline description:
+# - [tests-static ] : run various static tests (such as linters) that only
+#                     require access to the code and do not need a built image.
+# - [build        ] : builds the container images and deposits them in a sandbox
+#                     (an area of the registry that doesn't contain production images)
+# - [tests-dynamic] : runs various tests that require a working image. All
+#                     tests will be run on the sanboxed images. Some of these tests
+#                     should also run on a schedule to detect potential issue
+#                     (such as vulnerabilities in used packages) even when there's
+#                     no commit activity on the project.
+# - [publish      ] : if all the previous steps complete successfully, this job will
+#                     just copy the sandboxed container images to a publicly
+#                     accessible section of the registry.
+# - [deploy       ] : deploys the published container images to an existing
+#                     environment. This is used solely
+#
+###############################################################################
+stages:
+  - test
+  - build
+  - publish
+  - deploy
+
+include:
+  - local: '.gitlab/test.yaml'
+  - local: '.gitlab/build.yaml'
+  - local: '.gitlab/publish.yaml'

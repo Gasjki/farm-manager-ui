@@ -1,0 +1,753 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hire Driver — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Drivers',     href: path('drivers'),     children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{# ── Experience levels ── #}
+{% set levels = [
+    {
+        key:      'rookie',
+        label:    'Rookie',
+        icon:     '🌱',
+        xp:       500,
+        base_price: 4500,
+        daily_cost: 80,
+        rating:   1,
+        desc:     'Fresh out of training. Gets the job done — slowly. Perfect for simple tasks.',
+        perks:    ['Basic field operations', 'Standard speed'],
+        badge:    null,
+    },
+    {
+        key:      'junior',
+        label:    'Junior',
+        icon:     '🌿',
+        xp:       1500,
+        base_price: 12000,
+        daily_cost: 140,
+        rating:   2,
+        desc:     'A bit of field time under their belt. Handles most contracts without issues.',
+        perks:    ['All basic operations', '+5% work speed', 'Minor fuel savings'],
+        badge:    null,
+    },
+    {
+        key:      'skilled',
+        label:    'Skilled',
+        icon:     '⚙️',
+        xp:       4000,
+        base_price: 28000,
+        daily_cost: 220,
+        rating:   3,
+        desc:     'Reliable and efficient. Takes on complex contracts with confidence.',
+        perks:    ['All operations', '+12% work speed', '+8% fuel efficiency', 'Lower maintenance risk'],
+        badge:    'Popular',
+    },
+    {
+        key:      'expert',
+        label:    'Expert',
+        icon:     '⭐',
+        xp:       9500,
+        base_price: 56000,
+        daily_cost: 340,
+        rating:   4,
+        desc:     'Seasoned pro. Maximises output and keeps machinery in top shape.',
+        perks:    ['All operations', '+22% work speed', '+16% fuel efficiency', 'Machinery wear −20%', 'Bonus XP on contracts'],
+        badge:    'Recommended',
+    },
+    {
+        key:      'elite',
+        label:    'Elite',
+        icon:     '🏆',
+        xp:       22000,
+        base_price: 125000,
+        daily_cost: 580,
+        rating:   5,
+        desc:     'The best in the business. Unlocks exclusive contracts and maximises every operation.',
+        perks:    ['All operations', '+35% work speed', '+28% fuel efficiency', 'Machinery wear −40%', 'Exclusive contract access', 'Double XP on contracts'],
+        badge:    'Elite',
+    },
+] %}
+
+{# Gender surcharge #}
+{% set gender_surcharge = 2500 %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b" style="background:hsl(var(--green-deep));border-color:hsl(var(--border));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Hire a Driver</h1>
+            <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">Build your ideal driver by choosing their gender preference and experience level.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+            {# ══ COLUMN 1 — Gender preference ══ #}
+            <section class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                <div class="px-5 py-4 flex items-center gap-3" style="background:hsl(var(--green-deep));">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full text-xs font-black shrink-0"
+                          style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">1</span>
+                    <div>
+                        <h2 class="font-black text-base" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Gender preference</h2>
+                        <p class="text-xs" style="color:hsl(var(--cream)/0.65);">Specifying gender costs an additional ${{ gender_surcharge|number_format(0,'.', ',') }}</p>
+                    </div>
+                </div>
+                {# On mobile: 3 side-by-side. On desktop: stack vertically. #}
+                <div class="p-4 grid grid-cols-3 lg:grid-cols-1 gap-3">
+
+                    <label class="gender-card cursor-pointer rounded-xl border-2 p-3 lg:p-4 flex flex-col items-center gap-2 transition-all"
+                           style="border-color:hsl(var(--green-mid));background:hsl(var(--green-mid)/0.06);"
+                           data-gender="any" data-surcharge="0">
+                        <input type="radio" name="gender" value="any" class="sr-only" checked>
+                        <span class="text-3xl leading-none">🎲</span>
+                        <div class="text-center">
+                            <p class="font-black text-sm" style="color:hsl(var(--foreground));">Any</p>
+                            <p class="text-xs mt-0.5 hidden lg:block" style="color:hsl(var(--muted-foreground));">No preference</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-center" style="background:hsl(var(--green-mid)/0.15);color:hsl(var(--green-mid));">Free</span>
+                    </label>
+
+                    <label class="gender-card cursor-pointer rounded-xl border-2 p-3 lg:p-4 flex flex-col items-center gap-2 transition-all"
+                           style="border-color:hsl(var(--border));background:hsl(var(--card));"
+                           data-gender="male" data-surcharge="{{ gender_surcharge }}">
+                        <input type="radio" name="gender" value="male" class="sr-only">
+                        <span class="text-3xl leading-none">👨‍🌾</span>
+                        <div class="text-center">
+                            <p class="font-black text-sm" style="color:hsl(var(--foreground));">Male</p>
+                            <p class="text-xs mt-0.5 hidden lg:block" style="color:hsl(var(--muted-foreground));">Male driver</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-center" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">+${{ gender_surcharge|number_format(0,'.', ',') }}</span>
+                    </label>
+
+                    <label class="gender-card cursor-pointer rounded-xl border-2 p-3 lg:p-4 flex flex-col items-center gap-2 transition-all"
+                           style="border-color:hsl(var(--border));background:hsl(var(--card));"
+                           data-gender="female" data-surcharge="{{ gender_surcharge }}">
+                        <input type="radio" name="gender" value="female" class="sr-only">
+                        <span class="text-3xl leading-none">👩‍🌾</span>
+                        <div class="text-center">
+                            <p class="font-black text-sm" style="color:hsl(var(--foreground));">Female</p>
+                            <p class="text-xs mt-0.5 hidden lg:block" style="color:hsl(var(--muted-foreground));">Female driver</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-center" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">+${{ gender_surcharge|number_format(0,'.', ',') }}</span>
+                    </label>
+
+                </div>
+            </section>
+
+            {# ══ COLUMN 2 — Experience level ══ #}
+            <section class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                <div class="px-5 py-4 flex items-center gap-3" style="background:hsl(var(--green-deep));">
+                    <span class="flex items-center justify-center w-7 h-7 rounded-full text-xs font-black shrink-0"
+                          style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">2</span>
+                    <div>
+                        <h2 class="font-black text-base" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Experience level</h2>
+                        <p class="text-xs" style="color:hsl(var(--cream)/0.65);">Higher levels earn more XP on every completed contract</p>
+                    </div>
+                </div>
+                <div class="p-4 space-y-3">
+                    {% for level in levels %}
+                    {% set badge_style = level.badge == 'Elite'       ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));'
+                                       : level.badge == 'Recommended' ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));'
+                                       : level.badge == 'Popular'     ? 'background:hsl(220 70% 55%);color:#fff;'
+                                       : '' %}
+
+                    <label class="level-card cursor-pointer rounded-xl border-2 flex flex-col transition-all"
+                           style="border-color:hsl(var(--border));background:hsl(var(--card));"
+                           data-level="{{ level.key }}"
+                           data-price="{{ level.base_price }}"
+                           data-xp="{{ level.xp }}"
+                           data-daily="{{ level.daily_cost }}">
+                        <input type="radio" name="level" value="{{ level.key }}" class="sr-only"
+                               {% if loop.first %}checked{% endif %}>
+
+                        {# Top row: icon · info · checkmark #}
+                        <div class="flex items-start gap-3 p-3">
+                            <div class="flex flex-col items-center gap-1 shrink-0 w-10">
+                                <span class="text-2xl leading-none">{{ level.icon }}</span>
+                                <div class="flex gap-px">
+                                    {% for s in 1..5 %}
+                                    <svg width="8" height="8" viewBox="0 0 24 24"
+                                         fill="{{ s <= level.rating ? 'hsl(var(--gold))' : 'none' }}"
+                                         stroke="hsl(var(--gold))" stroke-width="2">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-black text-sm" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ level.label }}</span>
+                                    {% if level.badge %}
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="{{ badge_style }}">{{ level.badge }}</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-[11px] mt-0.5 leading-snug" style="color:hsl(var(--muted-foreground));">{{ level.desc }}</p>
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    {% for perk in level.perks %}
+                                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                                          style="background:hsl(var(--green-deep)/0.08);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.2);">{{ perk }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="level-check hidden w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                                 style="background:hsl(var(--green-mid));">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                        </div>
+
+                        {# Price bar #}
+                        <div class="flex items-center justify-between gap-2 px-3 py-2"
+                             style="background:hsl(var(--muted)/0.5);border-top:1px solid hsl(var(--border));">
+                            <div class="flex items-center gap-3">
+                                <div>
+                                    <p class="text-[9px] font-semibold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Hire fee</p>
+                                    <p class="text-xs font-black" style="color:hsl(var(--foreground));">${{ level.base_price|number_format(0, '.', ',') }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] font-semibold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Daily</p>
+                                    <p class="text-xs font-black" style="color:hsl(var(--gold));">${{ level.daily_cost }}/day</p>
+                                </div>
+                            </div>
+                            <div class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                                 style="background:hsl(var(--green-light)/0.15);color:hsl(var(--green-light));">
+                                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                +{{ level.xp|number_format(0, '.', ',') }} XP
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# ══ COLUMN 3 — Live summary ══ #}
+            <div>
+                <div class="sticky top-24 rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+
+                    <div class="px-5 py-4" style="background:var(--gradient-cta);">
+                        <h3 class="font-black text-base" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Your Driver</h3>
+                        <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Summary updates as you build</p>
+                    </div>
+
+                    <div class="flex items-center gap-4 px-5 py-5" style="border-bottom:1px solid hsl(var(--border));">
+                        <div id="summary-avatar" class="w-16 h-16 rounded-full flex items-center justify-center text-4xl shrink-0"
+                             style="background:hsl(var(--muted));border:3px solid hsl(var(--green-mid)/0.3);">🎲</div>
+                        <div class="flex-1 min-w-0">
+                            <p id="summary-gender-label" class="text-sm font-bold leading-tight" style="color:hsl(var(--foreground));">Any gender</p>
+                            <div id="summary-stars" class="flex gap-0.5 mt-1"></div>
+                            <div id="summary-level-badge" class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-black"
+                                 style="background:hsl(var(--green-mid));color:hsl(var(--cream));">Rookie</div>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-4 space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">Your balance</span>
+                            <span class="font-black" style="color:hsl(var(--gold));">$124,500</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">Hire fee</span>
+                            <span id="summary-base-price" class="font-black" style="color:hsl(var(--foreground));">$4,500</span>
+                        </div>
+                        <div id="summary-surcharge-row" class="hidden flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">Gender surcharge</span>
+                            <span class="font-black" style="color:hsl(var(--gold));">+${{ gender_surcharge|number_format(0,'.', ',') }}</span>
+                        </div>
+                        <div style="border-top:1px solid hsl(var(--border));"></div>
+                        <div class="flex justify-between">
+                            <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Total cost</span>
+                            <span id="summary-total" class="text-lg font-black" style="color:hsl(var(--foreground));">$4,500</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">Remaining balance</span>
+                            <span id="summary-remaining" class="font-black" style="color:hsl(var(--green-mid));">$120,000</span>
+                        </div>
+                        <div style="border-top:1px solid hsl(var(--border));"></div>
+                        <div class="flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">Daily wage</span>
+                            <span id="summary-daily" class="font-black" style="color:hsl(var(--gold));">$80/day</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span style="color:hsl(var(--muted-foreground));">XP reward</span>
+                            <span id="summary-xp" class="font-black" style="color:hsl(var(--green-light));">+500 XP</span>
+                        </div>
+                    </div>
+
+                    <div id="summary-warning" class="hidden mx-5 mb-3 rounded-xl px-4 py-3 flex items-start gap-2"
+                         style="background:hsl(var(--destructive)/0.08);border:1px solid hsl(var(--destructive)/0.25);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <p id="summary-warning-text" class="text-xs font-semibold" style="color:hsl(var(--destructive));"></p>
+                    </div>
+
+                    <div class="px-5 pb-5">
+                        <button id="hire-btn" onclick="openHireModal()"
+                                class="btn-gold w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-bold">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                            Hire Driver
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>{# end grid #}
+    </main>
+</div>
+
+{# ══════════════════════════════════════════════
+   MODAL — Confirm hire
+   ══════════════════════════════════════════════ #}
+<div id="modal-hire" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));max-height:90vh;">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4 shrink-0"
+             style="background:hsl(var(--green-deep));border-bottom:1px solid hsl(var(--green-mid)/0.3);">
+            <div>
+                <h3 class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Confirm Hire</h3>
+                <p class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Review the contract before signing</p>
+            </div>
+            <button onclick="closeHireModal()" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Body #}
+        <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+
+            {# Driver preview strip #}
+            <div class="flex items-center gap-4 rounded-xl p-4" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div id="modal-avatar" class="w-14 h-14 rounded-full flex items-center justify-center text-3xl shrink-0"
+                     style="background:hsl(var(--card));border:2px solid hsl(var(--green-mid)/0.3);">🎲</div>
+                <div>
+                    <p id="modal-level-name" class="font-black text-base" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Rookie Driver</p>
+                    <p id="modal-gender-name" class="text-xs mt-0.5" style="color:hsl(var(--muted-foreground));">Any gender</p>
+                    <div id="modal-stars" class="flex gap-0.5 mt-1"></div>
+                </div>
+                <div id="modal-xp-badge" class="ml-auto shrink-0 px-2.5 py-1.5 rounded-full text-xs font-black"
+                     style="background:hsl(var(--green-light)/0.15);color:hsl(var(--green-light));">+500 XP</div>
+            </div>
+
+            {# Cost breakdown #}
+            <div class="rounded-xl p-4 space-y-2.5" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <div class="flex justify-between text-sm">
+                    <span style="color:hsl(var(--muted-foreground));">Your balance</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">$124,500</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span style="color:hsl(var(--muted-foreground));">Hire fee</span>
+                    <span id="modal-base-price" class="font-black" style="color:hsl(var(--foreground));"></span>
+                </div>
+                <div id="modal-surcharge-row" class="hidden flex justify-between text-sm">
+                    <span style="color:hsl(var(--muted-foreground));">Gender surcharge</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">+${{ gender_surcharge|number_format(0,'.', ',') }}</span>
+                </div>
+                <div style="border-top:1px solid hsl(var(--border));"></div>
+                <div class="flex justify-between">
+                    <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Total cost</span>
+                    <span id="modal-total" class="text-lg font-black" style="color:hsl(var(--foreground));"></span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span style="color:hsl(var(--muted-foreground));">Remaining balance</span>
+                    <span id="modal-remaining" class="font-black"></span>
+                </div>
+                <div style="border-top:1px solid hsl(var(--border));"></div>
+                <div class="flex justify-between text-sm">
+                    <span style="color:hsl(var(--muted-foreground));">Daily wage</span>
+                    <span id="modal-daily" class="font-black" style="color:hsl(var(--gold));"></span>
+                </div>
+            </div>
+
+            {# Warning #}
+            <div id="modal-warning" class="hidden rounded-xl px-4 py-3 flex items-start gap-2"
+                 style="background:hsl(var(--destructive)/0.08);border:1px solid hsl(var(--destructive)/0.25);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <p id="modal-warning-text" class="text-xs font-semibold" style="color:hsl(var(--destructive));"></p>
+            </div>
+
+            {# Confirm checkbox #}
+            <label id="modal-confirm-wrap" class="flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors hover:bg-muted"
+                   style="border:1px solid hsl(var(--border));">
+                <input type="checkbox" id="modal-confirm-check" onchange="updateHireBtn()" class="mt-0.5 shrink-0" style="accent-color:hsl(var(--green-mid));">
+                <span class="text-sm" style="color:hsl(var(--foreground));">
+                    I confirm I want to hire this driver and understand the hiring fee will be deducted immediately.
+                </span>
+            </label>
+        </div>
+
+        {# Footer #}
+        <div class="px-6 py-4 shrink-0 flex gap-3" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeHireModal()"
+                    class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                Cancel
+            </button>
+            <button id="modal-confirm-btn" disabled
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold opacity-40 cursor-not-allowed"
+                    style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                Sign Contract
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var PLAYER_BALANCE  = 124500;
+    var GENDER_SURCHARGE = {{ gender_surcharge }};
+
+    var levels = {
+        {% for level in levels %}
+        '{{ level.key }}': { price: {{ level.base_price }}, daily: {{ level.daily_cost }}, xp: {{ level.xp }}, label: '{{ level.label }}', rating: {{ level.rating }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    var genderAvatars = { any: '🎲', male: '👨‍🌾', female: '👩‍🌾' };
+    var genderLabels  = { any: 'Any gender', male: 'Male driver', female: 'Female driver' };
+
+    var currentGender  = 'any';
+    var currentLevel   = '{{ levels[0].key }}';
+    var currentData    = levels[currentLevel];
+
+    function fmt(n) { return '$' + n.toLocaleString('en-US'); }
+
+    function renderStars(container, rating) {
+        container.innerHTML = '';
+        for (var i = 1; i <= 5; i++) {
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '12'); svg.setAttribute('height', '12');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', i <= rating ? 'hsl(var(--gold))' : 'none');
+            svg.setAttribute('stroke', 'hsl(var(--gold))');
+            svg.setAttribute('stroke-width', '2');
+            var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            poly.setAttribute('points', '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2');
+            svg.appendChild(poly);
+            container.appendChild(svg);
+        }
+    }
+
+    function recalc() {
+        currentData = levels[currentLevel];
+        var surcharge = currentGender === 'any' ? 0 : GENDER_SURCHARGE;
+        var total     = currentData.price + surcharge;
+        var remaining = PLAYER_BALANCE - total;
+        var canAfford = remaining >= 0;
+
+        // Avatar & labels
+        document.getElementById('summary-avatar').textContent       = genderAvatars[currentGender];
+        document.getElementById('summary-gender-label').textContent = genderLabels[currentGender];
+        renderStars(document.getElementById('summary-stars'), currentData.rating);
+        document.getElementById('summary-level-badge').textContent = currentData.label;
+
+        // Prices
+        document.getElementById('summary-base-price').textContent = fmt(currentData.price);
+        document.getElementById('summary-total').textContent      = fmt(total);
+        document.getElementById('summary-remaining').textContent  = (canAfford ? '' : '-') + fmt(Math.abs(remaining)).replace('$', '') ;
+        document.getElementById('summary-remaining').textContent  = (canAfford ? '' : '-$') + Math.abs(remaining).toLocaleString('en-US');
+        document.getElementById('summary-remaining').style.color  = canAfford ? 'hsl(var(--green-mid))' : 'hsl(var(--destructive))';
+        document.getElementById('summary-daily').textContent      = fmt(currentData.daily) + '/day';
+        document.getElementById('summary-xp').textContent         = '+' + currentData.xp.toLocaleString('en-US') + ' XP';
+
+        // Surcharge row
+        document.getElementById('summary-surcharge-row').classList.toggle('hidden', currentGender === 'any');
+
+        // Warning
+        var warning = document.getElementById('summary-warning');
+        if (!canAfford) {
+            document.getElementById('summary-warning-text').textContent =
+                'You need $' + Math.abs(remaining).toLocaleString('en-US') + ' more to hire this driver.';
+            warning.classList.remove('hidden');
+        } else {
+            warning.classList.add('hidden');
+        }
+
+        // Hire button
+        var btn = document.getElementById('hire-btn');
+        btn.disabled = !canAfford;
+        btn.style.opacity = canAfford ? '1' : '0.45';
+        btn.style.cursor  = canAfford ? 'pointer' : 'not-allowed';
+    }
+
+    // ── Gender cards ──
+    document.querySelectorAll('.gender-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            currentGender = card.dataset.gender;
+            document.querySelectorAll('.gender-card').forEach(function (c) {
+                var active = c.dataset.gender === currentGender;
+                c.style.borderColor = active ? 'hsl(var(--green-mid))' : 'hsl(var(--border))';
+                c.style.background  = active ? 'hsl(var(--green-mid) / 0.06)' : 'hsl(var(--card))';
+                c.querySelector('input').checked = active;
+            });
+            recalc();
+        });
+    });
+
+    // ── Level cards ──
+    document.querySelectorAll('.level-card').forEach(function (card) {
+        // init first card selected style
+        if (card.querySelector('input').checked) {
+            card.style.borderColor = 'hsl(var(--green-mid))';
+            card.style.background  = 'hsl(var(--green-mid) / 0.06)';
+            card.querySelector('.level-check').classList.remove('hidden');
+        }
+
+        card.addEventListener('click', function () {
+            currentLevel = card.dataset.level;
+            document.querySelectorAll('.level-card').forEach(function (c) {
+                var active = c.dataset.level === currentLevel;
+                c.style.borderColor = active ? 'hsl(var(--green-mid))' : 'hsl(var(--border))';
+                c.style.background  = active ? 'hsl(var(--green-mid) / 0.06)' : 'hsl(var(--card))';
+                c.querySelector('input').checked = active;
+                var check = c.querySelector('.level-check');
+                check.classList.toggle('hidden', !active);
+            });
+            recalc();
+        });
+    });
+
+    // ── Modal ──
+    window.openHireModal = function () {
+        var surcharge = currentGender === 'any' ? 0 : GENDER_SURCHARGE;
+        var total     = currentData.price + surcharge;
+        var remaining = PLAYER_BALANCE - total;
+        var canAfford = remaining >= 0;
+
+        document.getElementById('modal-avatar').textContent     = genderAvatars[currentGender];
+        document.getElementById('modal-level-name').textContent = currentData.label + ' Driver';
+        document.getElementById('modal-gender-name').textContent = genderLabels[currentGender];
+        renderStars(document.getElementById('modal-stars'), currentData.rating);
+        document.getElementById('modal-xp-badge').textContent   = '+' + currentData.xp.toLocaleString('en-US') + ' XP';
+        document.getElementById('modal-base-price').textContent = fmt(currentData.price);
+        document.getElementById('modal-total').textContent      = fmt(total);
+        document.getElementById('modal-remaining').textContent  = (canAfford ? '' : '-$') + Math.abs(remaining).toLocaleString('en-US');
+        document.getElementById('modal-remaining').style.color  = canAfford ? 'hsl(var(--green-mid))' : 'hsl(var(--destructive))';
+        document.getElementById('modal-daily').textContent      = fmt(currentData.daily) + '/day';
+        document.getElementById('modal-surcharge-row').classList.toggle('hidden', currentGender === 'any');
+
+        var mw = document.getElementById('modal-warning');
+        if (!canAfford) {
+            document.getElementById('modal-warning-text').textContent =
+                'Insufficient funds. You need $' + Math.abs(remaining).toLocaleString('en-US') + ' more.';
+            mw.classList.remove('hidden');
+        } else {
+            mw.classList.add('hidden');
+        }
+
+        var wrap = document.getElementById('modal-confirm-wrap');
+        wrap.style.opacity      = canAfford ? '1' : '0.45';
+        wrap.style.pointerEvents = canAfford ? '' : 'none';
+        document.getElementById('modal-confirm-check').checked = false;
+        updateHireBtn();
+
+        var modal = document.getElementById('modal-hire');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        modal.addEventListener('click', function bd(e) {
+            if (e.target === modal) { closeHireModal(); modal.removeEventListener('click', bd); }
+        });
+    };
+
+    window.closeHireModal = function () {
+        document.getElementById('modal-hire').classList.add('hidden');
+        document.body.style.overflow = '';
+    };
+
+    window.updateHireBtn = function () {
+        var checked = document.getElementById('modal-confirm-check').checked;
+        var btn = document.getElementById('modal-confirm-btn');
+        btn.disabled      = !checked;
+        btn.style.opacity = checked ? '1' : '0.4';
+        btn.style.cursor  = checked ? 'pointer' : 'not-allowed';
+    };
+
+    // ── Nav behaviour ──
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+
+    // Initial render
+    recalc();
+})();
+</script>
+
+{% endblock %}
+

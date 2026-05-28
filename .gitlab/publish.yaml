@@ -1,0 +1,45 @@
+.image-publish-nginx:
+  stage: publish
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [""]
+  script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane copy $CI_REGISTRY_IMAGE/sandbox-nginx:$SANDBOX_TAG-$CI_COMMIT_REF_SLUG $CI_REGISTRY_IMAGE/nginx:$IMAGE_TAG
+  only:
+    - master
+
+.image-publish-php:
+  stage: publish
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [""]
+  script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane copy $CI_REGISTRY_IMAGE/sandbox-php:$SANDBOX_TAG-$CI_COMMIT_REF_SLUG $CI_REGISTRY_IMAGE/php:$IMAGE_TAG
+  only:
+    - master
+
+publish-image-nginx-dev:
+  extends: .image-publish-nginx
+  variables:
+    SANDBOX_TAG: dev
+    IMAGE_TAG: dev
+
+publish-image-nginx-prod:
+  extends: .image-publish-nginx
+  variables:
+    SANDBOX_TAG: prod
+    IMAGE_TAG: prod
+
+publish-image-php-dev:
+  extends: .image-publish-php
+  variables:
+    SANDBOX_TAG: dev
+    IMAGE_TAG: dev
+
+publish-image-php-prod:
+  extends: .image-publish-php
+  variables:
+    SANDBOX_TAG: prod
+    IMAGE_TAG: prod

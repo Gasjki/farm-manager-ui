@@ -1,0 +1,672 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard', href: path('dashboard'), children: [] },
+    { label: 'My Farm', href: '#', children: [
+        { label: 'Inventory',   href: '#' },
+        { label: 'Contracts',   href: path('contracts') },
+        { label: 'Drivers',     href: path('drivers') },
+        { label: 'Silos',       href: path('silos') },
+        { label: 'Fields',      href: path('fields') },
+    ]},
+    { label: 'Showroom', href: path('showroom'), children: [] },
+    { label: 'Markets',  href: path('markets'),  children: [] },
+    { label: 'Community', href: '#', children: [
+        { label: 'Users',         href: '#' },
+        { label: 'Partnerships',  href: '#' },
+        { label: 'Leaderboard',   href: '#' },
+    ]},
+] %}
+
+{% set stats = [
+    { label: 'Active Contracts', value: '12',       delta: '+3 this week',       icon: 'file-text' },
+    { label: 'Tools',            value: '8',        delta: '2 idle',             icon: 'tractor'   },
+    { label: 'Total Harvest',    value: '1,240 t',  delta: '+180 t this season', icon: 'wheat'     },
+    { label: 'Fields Owned',     value: '6',        delta: '48 ha total',        icon: 'map-pin'   },
+] %}
+
+{% set silo_crops = [
+    { name: 'Wheat',   tonnes: 420, icon: '🌾', pct: 84 },
+    { name: 'Corn',    tonnes: 310, icon: '🌽', pct: 62 },
+    { name: 'Canola',  tonnes: 185, icon: '🌼', pct: 37 },
+    { name: 'Barley',  tonnes:  95, icon: '🌿', pct: 19 },
+] %}
+
+{% set top_drivers = [
+    { name: 'Erik Svensson',  initials: 'ES', daily_cost: 380, rating: 5, xp: 12400, employed: '2022-03-15' },
+    { name: 'Marie Dupont',   initials: 'MD', daily_cost: 340, rating: 5, xp: 10850, employed: '2022-07-01' },
+    { name: 'Jakub Nowak',    initials: 'JN', daily_cost: 295, rating: 4, xp:  8200, employed: '2023-01-10' },
+    { name: 'Anna Müller',    initials: 'AM', daily_cost: 260, rating: 4, xp:  6750, employed: '2023-06-22' },
+] %}
+
+{% set notifications = [
+    { id: 1, type: 'contract',  icon: '📋', title: 'Contract C-002 completed',          body: 'Claas Lexion 770 finished harvesting wheat on Sunrise Meadow.',  time: '5 min ago',  read: false },
+    { id: 2, type: 'warning',   icon: '⚠️', title: 'Low fuel — Fendt 942 Vario',        body: 'Fuel level at 12 %. Refuel before the next transport run.',        time: '23 min ago', read: false },
+    { id: 3, type: 'driver',    icon: '👷', title: 'New driver available',              body: 'A level-4 driver is looking for work. Visit the hiring page.',     time: '1 hr ago',   read: false },
+    { id: 4, type: 'market',    icon: '📈', title: 'Wheat price spike',                 body: 'Wheat is now trading at $312/t — up 18 % from yesterday.',         time: '3 hr ago',   read: true  },
+    { id: 5, type: 'field',     icon: '🌱', title: 'Field #7 ready to harvest',         body: 'Sandy Flats crop has reached full maturity. Time to harvest!',     time: '6 hr ago',   read: true  },
+] %}
+{% set unread_count = notifications|filter(n => n.read == false)|length %}
+
+{% set contracts = [
+    { id: 'C-001', tool: 'John Deere 8R',       image: 'images/tractor.webp', icon: null,  driver: 'Erik Svensson',  driver_initials: 'ES', attachment: '4-Bottom Plow',       attachment_initials: 'PL', action: 'Plowing',            status: 'active',    location: 'Field #3 — North Ridge'    },
+    { id: 'C-002', tool: 'Claas Lexion 770',    image: null,                  icon: '🌾',  driver: 'Marie Dupont',   driver_initials: 'MD', attachment: 'Vario 1230 Header',   attachment_initials: 'VH', action: 'Harvesting Wheat',   status: 'active',    location: 'Field #1 — Sunrise Meadow' },
+    { id: 'C-003', tool: 'Fendt 942 Vario',     image: null,                  icon: '🚜',  driver: 'Jakub Nowak',    driver_initials: 'JN', attachment: 'Krampe Bandit 750',   attachment_initials: 'KB', action: 'Transporting Grain',  status: 'paused',    location: 'Road to Silo B'            },
+    { id: 'C-004', tool: 'Case IH Magnum 380',  image: null,                  icon: '🚜',  driver: 'Anna Müller',    driver_initials: 'AM', attachment: null,                  attachment_initials: null,  action: 'Cultivating',        status: 'completed', location: 'Field #5 — Hilltop'        },
+] %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+
+            {# Brand #}
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2 shrink-0">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            {# Desktop nav #}
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1 flex-1 justify-center">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            {# Right-side controls #}
+            <div class="flex items-center gap-2 shrink-0">
+
+                {# Gems display #}
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-sm leading-none">💎</span>
+                    <span>850</span>
+                </div>
+
+                {# Money display #}
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sm:w-5 sm:h-5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+
+                {# Notification bell #}
+                <div class="relative" id="notif-wrapper">
+                    <button id="notif-toggle"
+                            class="relative flex items-center justify-center h-9 w-9 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            aria-label="Notifications"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        {% if unread_count > 0 %}
+                        <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black"
+                              style="background:hsl(var(--destructive));color:#fff;">{{ unread_count }}</span>
+                        {% endif %}
+                    </button>
+
+                    {# Notification dropdown panel #}
+                    <div id="notif-menu"
+                         class="hidden absolute right-0 mt-2 w-80 rounded-xl shadow-xl z-50 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+
+                        {# Panel header #}
+                        <div class="flex items-center justify-between px-4 py-3" style="border-bottom:1px solid hsl(var(--border));">
+                            <span class="text-sm font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Notifications</span>
+                            {% if unread_count > 0 %}
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:hsl(var(--destructive) / 0.12);color:hsl(var(--destructive));">{{ unread_count }} unread</span>
+                            {% endif %}
+                        </div>
+
+                        {# Latest 5 notifications #}
+                        <ul class="flex flex-col divide-y" style="divide-color:hsl(var(--border));">
+                            {% for n in notifications %}
+                            <li>
+                                <a href="{{ path('notifications') }}"
+                                   class="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[hsl(var(--muted))]"
+                                   style="text-decoration:none;{{ not n.read ? 'background:hsl(var(--green-deep) / 0.04);' : '' }}">
+                                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base"
+                                         style="background:hsl(var(--muted));">{{ n.icon }}</div>
+                                    <div class="flex flex-col gap-0.5 min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold truncate" style="color:hsl(var(--foreground));">{{ n.title }}</span>
+                                            {% if not n.read %}
+                                            <span class="shrink-0 h-1.5 w-1.5 rounded-full" style="background:hsl(var(--green-mid));"></span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="text-[11px] leading-snug line-clamp-2" style="color:hsl(var(--muted-foreground));">{{ n.body }}</span>
+                                        <span class="text-[10px] mt-0.5 font-medium" style="color:hsl(var(--muted-foreground) / 0.7);">{{ n.time }}</span>
+                                    </div>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        {# Panel footer — view all #}
+                        <div class="px-4 py-2.5" style="border-top:1px solid hsl(var(--border));">
+                            <a href="{{ path('notifications') }}"
+                               class="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-bold transition-colors hover:bg-[hsl(var(--green-mid)/0.08)]"
+                               style="color:hsl(var(--green-mid));text-decoration:none;">
+                                View all notifications
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {# User dropdown #}
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        {% for item in [
+                            { icon: 'user',         label: 'My Account',    href: path('account') },
+                            { icon: 'settings',     label: 'Settings',      href: path('settings') },
+                            { icon: 'help-circle',  label: 'Help & Support',href: '#' },
+                        ] %}
+                        <a href="{{ item.href }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            {{ _self.icon(item.icon, 16) }}
+                            {{ item.label }}
+                        </a>
+                        {% endfor %}
+
+                        {# Achievements link #}
+                        <a href="{{ path('achievements') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;background:hsl(var(--green-mid)/0.06);">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>Achievements</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">8/15</span>
+                        </a>
+
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+
+                        {# Buy Gems — stylish call-to-action #}
+                        <a href="#"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold transition-all hover:brightness-110 group"
+                           style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));color:hsl(220 70% 70%);text-decoration:none;">
+                            <span class="flex items-center justify-center h-6 w-6 rounded-full text-base shrink-0 transition-transform group-hover:scale-110"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.25),hsl(270 70% 60% / 0.25));">💎</span>
+                            <span>Buy Gems</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">SHOP</span>
+                        </a>
+
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                                style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                {# Mobile hamburger #}
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                        aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav drawer ── #}
+    <div id="mobile-nav"
+         class="lg:hidden hidden border-b border-border"
+         style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}"
+                           class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}"
+                   class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Greeting #}
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Your Farm</h1>
+            <p class="mt-1" style="color:hsl(var(--muted-foreground));">Welcome back, Farmer. Here's your daily overview.</p>
+        </div>
+
+        {# Stat cards #}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for stat in stats %}
+            <div class="rounded-xl p-4 border" style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);">
+                <div class="flex items-center justify-between pb-2">
+                    <span class="text-sm font-medium" style="color:hsl(var(--muted-foreground));">{{ stat.label }}</span>
+                    {{ _self.stat_icon(stat.icon) }}
+                </div>
+                <div class="text-2xl sm:text-3xl font-black" style="color:hsl(var(--foreground));">{{ stat.value }}</div>
+                <p class="text-xs mt-1" style="color:hsl(var(--muted-foreground));">{{ stat.delta }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# Recent Contracts #}
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">Recent Contracts</h2>
+                <a href="{{ path('contracts') }}" class="text-sm font-semibold flex items-center gap-1 hover:underline"
+                   style="color:hsl(var(--green-mid));">
+                    View all
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                {% for c in contracts %}
+                {% set status_bg = c.status == 'active' ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));' : (c.status == 'paused' ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));' : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+                <div class="contract-card rounded-xl border"
+                     style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);transition:box-shadow 0.2s ease;">
+                    <div class="p-4 flex gap-4">
+                        {# Tool image / icon #}
+                        <div class="shrink-0 h-16 w-16 rounded-lg overflow-hidden flex items-center justify-center"
+                             style="background:hsl(var(--muted));">
+                            {% if c.image %}
+                                <img src="{{ asset(c.image) }}" alt="{{ c.tool }}"
+                                     class="w-full h-full object-contain p-1">
+                            {% else %}
+                                <span class="text-3xl leading-none">{{ c.icon }}</span>
+                            {% endif %}
+                        </div>
+
+                        {# Info #}
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-bold text-sm leading-tight" style="color:hsl(var(--foreground));">{{ c.tool }}</p>
+                                    <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ c.action }}</p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize"
+                                      style="{{ status_bg }}">{{ c.status }}</span>
+                            </div>
+
+                            {# Driver + Attachment #}
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <div class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                                         style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ c.driver_initials }}</div>
+                                    <span class="text-xs font-medium truncate" style="color:hsl(var(--foreground));">{{ c.driver }}</span>
+                                </div>
+                                {% if c.attachment %}
+                                <span class="text-xs" style="color:hsl(var(--muted-foreground));">+</span>
+                                <div class="flex items-center gap-1.5">
+                                    <div class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                                         style="background:hsl(var(--accent));color:hsl(var(--accent-foreground));">{{ c.attachment_initials }}</div>
+                                    <span class="text-xs font-medium truncate" style="color:hsl(var(--foreground));">{{ c.attachment }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {# Location #}
+                            <div class="flex items-center gap-1 text-xs" style="color:hsl(var(--muted-foreground));">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span class="truncate">{{ c.location }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        {# Top Crops in Silos #}
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">Top Crops in Silos</h2>
+                <a href="#" class="text-sm font-semibold flex items-center gap-1 hover:underline"
+                   style="color:hsl(var(--green-mid));">
+                    View all
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {% for crop in silo_crops %}
+                <div class="rounded-xl border p-4 flex flex-col gap-3"
+                     style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">{{ crop.icon }}</span>
+                            <span class="font-bold text-sm" style="color:hsl(var(--foreground));">{{ crop.name }}</span>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--green-light) / 0.15);color:hsl(var(--green-light));">#{{ loop.index }}</span>
+                    </div>
+
+                    <div class="flex items-end justify-between gap-2">
+                        <span class="text-2xl font-black" style="color:hsl(var(--foreground));">{{ crop.tonnes }}<span class="text-sm font-semibold ml-1" style="color:hsl(var(--muted-foreground));">t</span></span>
+                        <span class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">{{ crop.pct }}% capacity</span>
+                    </div>
+
+                    {# Progress bar #}
+                    <div class="h-1.5 rounded-full overflow-hidden" style="background:hsl(var(--muted));">
+                        <div class="h-full rounded-full transition-all"
+                             style="width:{{ crop.pct }}%;background:hsl(var(--green-mid));"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        {# Most Expensive Drivers #}
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">Most Expensive Drivers</h2>
+                <a href="{{ path('drivers') }}" class="text-sm font-semibold flex items-center gap-1 hover:underline"
+                   style="color:hsl(var(--green-mid));">
+                    View all
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {% for driver in top_drivers %}
+                <div class="rounded-xl border p-4 flex flex-col gap-3"
+                     style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);">
+
+                    {# Avatar + name #}
+                    <div class="flex items-center gap-3">
+                        <div class="h-11 w-11 rounded-full flex items-center justify-center text-sm font-black shrink-0"
+                             style="background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ driver.initials }}</div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm truncate" style="color:hsl(var(--foreground));">{{ driver.name }}</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">Since {{ driver.employed }}</p>
+                        </div>
+                    </div>
+
+                    {# Star rating #}
+                    <div class="flex items-center gap-0.5">
+                        {% for i in 1..5 %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="{{ i <= driver.rating ? 'hsl(var(--gold))' : 'none' }}"
+                             stroke="hsl(var(--gold))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        {% endfor %}
+                        <span class="text-xs ml-1 font-semibold" style="color:hsl(var(--muted-foreground));">{{ driver.rating }}/5</span>
+                    </div>
+
+                    {# XP + daily cost #}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-light));"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            <span class="text-xs font-semibold" style="color:hsl(var(--green-light));">{{ driver.xp|number_format(0, '.', ',') }} XP</span>
+                        </div>
+                        <div class="flex items-center gap-1 rounded-lg px-2 py-0.5"
+                             style="background:hsl(var(--gold) / 0.12);border:1px solid hsl(var(--gold) / 0.3);">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            <span class="text-xs font-bold" style="color:hsl(var(--gold));">{{ driver.daily_cost }}/day</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    {# ── Footer ── #}
+    <footer class="border-t mt-12" style="background:hsl(var(--green-deep));border-color:hsl(var(--cream) / 0.08);">
+        <div class="max-w-7xl mx-auto px-5 py-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+                {# Brand #}
+                <div class="flex flex-col gap-3">
+                    <a href="{{ path('homepage') }}" class="flex items-center gap-2 w-fit">
+                        <span class="text-2xl leading-none">🌾</span>
+                        <span class="text-lg font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+                    </a>
+                    <p class="text-sm leading-relaxed" style="color:hsl(var(--cream) / 0.55);">
+                        The ultimate farming simulation — manage contracts, fields, drivers and equipment to build your agricultural empire.
+                    </p>
+                    <div class="flex items-center gap-3 mt-1">
+                        {# Discord #}
+                        <a href="#" aria-label="Discord" class="transition-opacity hover:opacity-75" style="color:hsl(var(--cream) / 0.6);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                        </a>
+                        {# Twitter / X #}
+                        <a href="#" aria-label="Twitter" class="transition-opacity hover:opacity-75" style="color:hsl(var(--cream) / 0.6);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        {# Reddit #}
+                        <a href="#" aria-label="Reddit" class="transition-opacity hover:opacity-75" style="color:hsl(var(--cream) / 0.6);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                {# Game #}
+                <div class="flex flex-col gap-3">
+                    <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--cream) / 0.45);">Game</p>
+                    <ul class="flex flex-col gap-2">
+                        {% for item in [
+                            { label: 'Dashboard',    href: path('dashboard') },
+                            { label: 'Contracts',    href: path('contracts') },
+                            { label: 'Fields',       href: path('fields') },
+                            { label: 'Showroom',     href: path('showroom') },
+                            { label: 'Markets',      href: path('markets') },
+                            { label: 'Hire a Driver',href: path('hire_driver') },
+                            { label: 'My Drivers',   href: path('drivers') },
+                        ] %}
+                        <li>
+                            <a href="{{ item.href }}" class="text-sm transition-colors hover:opacity-90" style="color:hsl(var(--cream) / 0.65);">{{ item.label }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {# Community #}
+                <div class="flex flex-col gap-3">
+                    <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--cream) / 0.45);">Community</p>
+                    <ul class="flex flex-col gap-2">
+                        {% for item in [
+                            { label: 'Roadmap & Changelog', href: path('blog') },
+                            { label: 'Leaderboard',         href: '#' },
+                            { label: 'Partnerships',        href: '#' },
+                            { label: 'Discord Server',      href: '#' },
+                            { label: 'Reddit Community',    href: '#' },
+                        ] %}
+                        <li>
+                            <a href="{{ item.href }}" class="text-sm transition-colors hover:opacity-90" style="color:hsl(var(--cream) / 0.65);">{{ item.label }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {# Legal & Support #}
+                <div class="flex flex-col gap-3">
+                    <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--cream) / 0.45);">Legal & Support</p>
+                    <ul class="flex flex-col gap-2">
+                        {% for item in [
+                            { label: 'Terms & Conditions', href: path('terms') },
+                            { label: 'Privacy Policy',     href: path('privacy') },
+                            { label: 'FAQs',               href: path('faq') },
+                            { label: 'Contact Support',    href: '#' },
+                            { label: 'Report a Bug',       href: '#' },
+                        ] %}
+                        <li>
+                            <a href="{{ item.href }}" class="text-sm transition-colors hover:opacity-90" style="color:hsl(var(--cream) / 0.65);">{{ item.label }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+            </div>
+
+            {# Divider #}
+            <div class="mt-2 mb-2" style="border-top:1px solid hsl(var(--cream) / 0.08);"></div>
+
+            {# Bottom bar #}
+            <div class="mt-12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p class="text-xs" style="color:hsl(var(--cream) / 0.35);">
+                    &copy; {{ "now"|date("Y") }} Farm Manager. All rights reserved. This is a game — not a real agricultural platform.
+                </p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+{# ── Inline SVG macros ── #}
+{% macro stat_icon(name) %}
+    {% if name == 'file-text' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-light));"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    {% elseif name == 'tractor' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-light));"><path d="M4 17.5A2.5 2.5 0 0 0 6.5 20h0A2.5 2.5 0 0 0 9 17.5V10H4v7.5z"/><path d="M9 10V5l8 2v3"/><circle cx="17" cy="17" r="3"/><path d="M9 17h5"/></svg>
+    {% elseif name == 'wheat' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-light));"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0z"/></svg>
+    {% elseif name == 'map-pin' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-light));"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    {% endif %}
+{% endmacro %}
+
+{% macro icon(name, size) %}
+    {% if name == 'user' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    {% elseif name == 'settings' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    {% elseif name == 'help-circle' %}
+    <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    {% endif %}
+{% endmacro %}
+
+<script>
+(function () {
+    // Contract card hover shadow
+    document.querySelectorAll('.contract-card').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+            card.style.boxShadow = '0 10px 32px -4px hsl(25 55% 14% / 0.22)';
+        });
+        card.addEventListener('mouseleave', function () {
+            card.style.boxShadow = 'var(--shadow-card)';
+        });
+    });
+
+    // Mobile nav drawer
+    var mobileToggle   = document.getElementById('mobile-nav-toggle');
+    var mobileNav      = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    // Mobile nested dropdowns
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    // Notification bell
+    var notifToggle = document.getElementById('notif-toggle');
+    var notifMenu   = document.getElementById('notif-menu');
+    notifToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var opening = notifMenu.classList.contains('hidden');
+        // close everything else first
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+        notifMenu.classList.toggle('hidden', !opening);
+    });
+
+    // User dropdown
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        notifMenu.classList.add('hidden');
+        userMenu.classList.toggle('hidden');
+    });
+
+    // Desktop nav dropdowns
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    // Close all on outside click
+    document.addEventListener('click', function () {
+        notifMenu.classList.add('hidden');
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+})();
+</script>
+
+{% endblock %}
+

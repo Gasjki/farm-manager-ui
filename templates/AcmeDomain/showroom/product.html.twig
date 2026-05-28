@@ -1,0 +1,903 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Product — Farm Manager Showroom{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'), children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Drivers',     href: path('drivers'),     children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{# ── Dummy product data (will be replaced with real data later) ── #}
+{% set product = {
+    name:        'John Deere 8R 410',
+    brand:       'John Deere',
+    category:    'Tractor',
+    icon:        '🚜',
+    condition:   'New',
+    badge:       'Best Seller',
+    badge_color: 'green',
+    price:       485000,
+    gems:        120,
+    description: 'The John Deere 8R 410 is the definitive high-horsepower row-crop tractor, engineered for maximum productivity across the most demanding field operations. With its Infinitely Variable Transmission (IVT), the 8R delivers seamless power transfer from 0 to 40 km/h, eliminating the productivity losses associated with traditional powershift transmissions. The CommandPro joystick interface puts all critical functions at the operator\'s fingertips, reducing fatigue during long working days. Fully integrated with the John Deere Operations Center, the 8R supports real-time fleet monitoring, remote diagnostics, and precision agriculture connectivity.',
+    specs: {
+        engine:          'John Deere PowerTech PSS 9.0L',
+        power:           '410 HP (301 kW)',
+        torque:          '1 800 Nm',
+        transmission:    'IVT (Infinitely Variable)',
+        fuel_tank:       '680 L',
+        consumption:     '28 L/h (avg. field)',
+        hydraulic_flow:  '230 L/min',
+        max_speed:       '40 km/h',
+        weight:          '14 200 kg',
+        wheelbase:       '3 000 mm',
+        tyres_front:     '600/70 R28',
+        tyres_rear:      '710/70 R42',
+        pto_speed:       '540 / 1 000 rpm',
+        lift_capacity:   '10 400 kg',
+        cab:             'CommandView III',
+        gps_ready:       'Yes (StarFire 7000)',
+        warranty:        '2 years / 2 000 h',
+        year:            '2024',
+    },
+    highlights: [
+        'Integrated JDLink telematics for remote diagnostics',
+        'AutoTrac Universal 300 steering system ready',
+        'CommandPro joystick with 15 programmable functions',
+        'Active Command Steering (ACS) for reduced operator fatigue',
+        'Eco mode reduces fuel consumption by up to 10%',
+        'Compatible with all John Deere ISOBUS implements',
+    ],
+    gallery_icons: ['🚜', '⚙️', '🛞', '🔧'],
+    addons: [
+        {
+            group: 'Engine Upgrades',
+            icon: '🔥',
+            items: [
+                { name: 'Stage VI Performance Tune',    cost: 18500, gems: null, benefit: '+28 HP / +120 Nm torque',            desc: 'ECU remap optimised for Stage VI compliance, unlocking hidden reserve power without voiding warranty.' },
+                { name: 'High-Flow Turbocharger Kit',   cost: 32000, gems: 40,   benefit: '+55 HP / improved throttle response', desc: 'Larger turbo housing with variable geometry for faster spool and sustained peak power under load.' },
+                { name: 'Dual-Stage Intercooler',       cost: 14200, gems: null, benefit: 'Coolant temp −18 °C, +12 HP',        desc: 'Air-to-air intercooler upgrade reduces intake temperature, increasing charge density and power stability.' },
+            ],
+        },
+        {
+            group: 'Wheels & Tyres',
+            icon: '🛞',
+            items: [
+                { name: 'VF710/70 R42 Low-Compaction Set', cost: 22400, gems: null, benefit: 'Soil compaction −35%, better traction',   desc: 'Very High Flexion tyres allow lower inflation pressure, spreading load over a larger footprint.' },
+                { name: 'Dual Rear Wheel Kit',             cost: 38000, gems: 55,   benefit: 'Load capacity +4 200 kg, stability +40%', desc: 'bolt-on duals for heavy implements — eliminates rear slip on wet or sloping ground.' },
+                { name: 'Steel Studded Winter Tracks',     cost: 27600, gems: 30,   benefit: 'Full traction below −10 °C',               desc: 'Bolt-on rubber-steel hybrid tracks for frozen ground operations without switching machines.' },
+            ],
+        },
+        {
+            group: 'Hydraulics & PTO',
+            icon: '⚙️',
+            items: [
+                { name: 'High-Capacity Hydraulic Pump',  cost: 9800, gems: null, benefit: 'Flow +65 L/min (295 L/min total)', desc: 'Tandem pump upgrade for running multiple high-demand implements simultaneously.' },
+                { name: '1 000e Economy PTO Module',     cost: 6400, gems: null, benefit: 'Fuel saving up to 15% at PTO work', desc: 'Runs PTO shaft at 1 000 rpm with lower engine speed, reducing fuel burn on stationary tasks.' },
+            ],
+        },
+        {
+            group: 'Precision & Connectivity',
+            icon: '📡',
+            items: [
+                { name: 'RTK Satellite Receiver (SF7000)', cost: 12500, gems: 25,   benefit: 'Pass-to-pass accuracy ±2.5 cm',       desc: 'Upgrade to Real-Time Kinematic correction for sub-inch auto-steering on headlands and tramlines.' },
+                { name: 'Section Control Module',          cost: 4200,  gems: null, benefit: 'Input savings up to 10%',              desc: 'Automatic implement section shutoff prevents overlapping on headlands, saving seed and chemical.' },
+                { name: 'Telematics Pro Package',          cost: 2800,  gems: 10,   benefit: 'Live fleet data + remote diagnostics', desc: 'Full JDLink Ultimate subscription — fuel, idle time, fault codes and geofencing alerts.' },
+            ],
+        },
+    ],
+} %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <nav class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <a href="{{ path('account') }}" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Account
+                        </a>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav drawer ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Breadcrumb #}
+        <nav class="flex items-center gap-2 text-sm" style="color:hsl(var(--muted-foreground));">
+            <a href="{{ path('showroom') }}" class="hover:underline font-medium" style="color:hsl(var(--green-mid));">Showroom</a>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <a href="{{ path('showroom') }}?category={{ category }}" class="hover:underline font-medium capitalize" style="color:hsl(var(--green-mid));">{{ category }}</a>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>{{ product.name }}</span>
+        </nav>
+
+        {# ── Product layout ── #}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch">
+
+            {# Left – image #}
+            <div class="flex flex-col">
+                {# Main image #}
+                <div class="rounded-2xl flex items-center justify-center flex-1 relative overflow-hidden"
+                     style="min-height:20rem;background:linear-gradient(135deg,hsl(var(--muted)) 0%,hsl(var(--border)) 100%);">
+                    <img src="{{ asset('images/tractor.webp') }}" alt="{{ product.name }}"
+                         id="main-image"
+                         class="absolute inset-0 w-full h-full object-contain object-center p-6">
+                    {% if product.badge %}
+                    {% set badge_style = product.badge_color == 'green'
+                        ? 'background:hsl(var(--green-mid));color:hsl(var(--cream));'
+                        : (product.badge_color == 'gold'
+                            ? 'background:hsl(var(--gold));color:hsl(var(--brown-dark));'
+                            : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));') %}
+                    <span class="absolute top-4 right-4 text-xs font-bold px-3 py-1 rounded-full"
+                          style="{{ badge_style }}">{{ product.badge }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Right – info panel #}
+            <div class="flex flex-col gap-5">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest mb-1" style="color:hsl(var(--muted-foreground));">{{ product.brand }} · {{ product.category }}</p>
+                    <h1 class="text-3xl sm:text-4xl font-black leading-tight mb-2"
+                        style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ product.name }}</h1>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl({{ product.condition == 'New' ? 'var(--green-deep)' : 'var(--brown-mid)' }} / 0.12);color:hsl({{ product.condition == 'New' ? 'var(--green-deep)' : 'var(--brown-mid)' }});">
+                            {{ product.condition }}
+                        </span>
+                        {% if product.specs.year is defined %}
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full"
+                              style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));">{{ product.specs.year }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# Key perks #}
+                {% if product.highlights is defined and product.highlights|length %}
+                <ul class="space-y-2">
+                    {% for perk in product.highlights|slice(0, 4) %}
+                    <li class="flex items-start gap-2.5 text-sm" style="color:hsl(var(--foreground));">
+                        <svg class="shrink-0 mt-0.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));"><polyline points="20 6 9 17 4 12"/></svg>
+                        {{ perk }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {# Dealer stock + XP reward #}
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-xl p-3 flex items-center gap-3"
+                         style="background:hsl(var(--green-deep) / 0.06);border:1px solid hsl(var(--green-deep) / 0.15);">
+                        <span class="text-2xl leading-none">🏪</span>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">Dealer Stock</p>
+                            <p class="text-sm font-black" style="color:hsl(var(--green-mid));">3 units available</p>
+                        </div>
+                    </div>
+                    <div class="rounded-xl p-3 flex items-center gap-3"
+                         style="background:hsl(var(--gold) / 0.08);border:1px solid hsl(var(--gold) / 0.2);">
+                        <span class="text-2xl leading-none">⭐</span>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">XP Reward</p>
+                            <p class="text-sm font-black" style="color:hsl(var(--gold));">+2 400 XP</p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Season unlock hint #}
+                <div class="flex items-center gap-3 rounded-xl px-4 py-3"
+                     style="background:hsl(var(--brown-mid) / 0.07);border:1px solid hsl(var(--brown-mid) / 0.15);">
+                    <span class="text-xl shrink-0">🏆</span>
+                    <p class="text-xs leading-snug" style="color:hsl(var(--muted-foreground));">
+                        Purchasing this machine unlocks the <strong style="color:hsl(var(--foreground));">Heavy Hauler</strong> achievement and counts toward the <strong style="color:hsl(var(--foreground));">Season 4 Elite Fleet</strong> challenge.
+                    </p>
+                </div>
+
+                {# Price + buy #}
+                <div class="mt-auto rounded-2xl p-5 flex items-center justify-between gap-4 flex-wrap"
+                     style="background:var(--gradient-card);border:1px solid hsl(var(--border));">
+                    <div class="flex flex-col gap-1">
+                        <p class="text-xs font-medium mb-0.5" style="color:hsl(var(--muted-foreground));">Purchase price</p>
+                        <p class="text-3xl font-black" style="color:hsl(var(--foreground));">
+                            ${{ product.price|number_format(0, '.', ',') }}
+                        </p>
+                        {% if product.gems %}
+                        <div class="inline-flex items-center gap-1.5">
+                            <span class="text-lg leading-none">💎</span>
+                            <span class="text-base font-black" style="color:hsl(var(--gem));">+ {{ product.gems }} gems</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="openBuyModal(false)"
+                                class="btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full text-base font-bold">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# ── Quick specs strip (full width) ── #}
+        {% set quick_specs = [] %}
+        {% if product.specs.power is defined %}        {% set quick_specs = quick_specs|merge([{ icon: '⚡', label: 'Power',       value: product.specs.power        }]) %}{% endif %}
+        {% if product.specs.torque is defined %}       {% set quick_specs = quick_specs|merge([{ icon: '🔩', label: 'Torque',       value: product.specs.torque       }]) %}{% endif %}
+        {% if product.specs.fuel_tank is defined %}    {% set quick_specs = quick_specs|merge([{ icon: '⛽', label: 'Fuel Tank',    value: product.specs.fuel_tank    }]) %}{% endif %}
+        {% if product.specs.consumption is defined %}  {% set quick_specs = quick_specs|merge([{ icon: '💧', label: 'Consumption',  value: product.specs.consumption  }]) %}{% endif %}
+        {% if product.specs.max_speed is defined %}    {% set quick_specs = quick_specs|merge([{ icon: '🏎️', label: 'Max Speed',   value: product.specs.max_speed    }]) %}{% endif %}
+        {% if product.specs.lift_capacity is defined %}{% set quick_specs = quick_specs|merge([{ icon: '🏋️', label: 'Lift Cap.',   value: product.specs.lift_capacity}]) %}{% endif %}
+        {% if quick_specs|length %}
+        <div class="flex flex-wrap justify-center gap-3">
+            {% for spec in quick_specs %}
+            <div class="rounded-xl p-4 flex flex-col gap-1 flex-1" style="min-width:130px;max-width:200px;background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <span class="text-xl leading-none">{{ spec.icon }}</span>
+                <p class="text-[10px] font-semibold uppercase tracking-wider mt-1" style="color:hsl(var(--muted-foreground));">{{ spec.label }}</p>
+                <p class="text-sm font-bold" style="color:hsl(var(--foreground));">{{ spec.value }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {# ── Description ── #}
+        {% if product.description is defined and product.description %}
+            <section class="rounded-2xl p-6" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                <h2 class="text-xl font-black mb-3" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">About this machine</h2>
+                <p class="text-sm leading-relaxed" style="color:hsl(var(--foreground));">{{ product.description }}</p>
+            </section>
+        {% endif %}
+
+        {# ── Available Upgrades ── #}
+        {% if product.addons is defined and product.addons|length %}
+        <section class="rounded-2xl overflow-hidden border" style="border-color:hsl(var(--green-light) / 0.3);background:hsl(var(--green-deep) / 0.03);">
+
+            {# Section header banner #}
+            <div class="flex items-center justify-between px-6 py-4"
+                 style="background:var(--gradient-cta);">
+                <div>
+                    <h2 class="text-xl font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">⚡ Available Upgrades</h2>
+                    <p class="text-xs mt-0.5" style="color:hsl(var(--cream) / 0.75);">Select add-ons below — the total updates automatically.</p>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-medium" style="color:hsl(var(--cream) / 0.7);">Base price</p>
+                    <p class="text-lg font-black" style="color:hsl(var(--gold));">${{ product.price|number_format(0, '.', ',') }}</p>
+                    {% if product.gems %}
+                    <p class="text-sm font-black mt-0.5" style="color:hsl(var(--cream));">💎 {{ product.gems }} gems</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Groups #}
+            <div class="p-6 space-y-8">
+                {% for group in product.addons %}
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="text-xl">{{ group.icon }}</span>
+                        <h3 class="text-base font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">{{ group.group }}</h3>
+                        <div class="flex-1 h-px ml-2" style="background:hsl(var(--border));"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for addon in group.items %}
+                        <div class="addon-card rounded-xl border-2 flex flex-col gap-3 p-4 cursor-pointer"
+                             data-cost="{{ addon.cost }}"
+                             data-gems="{{ addon.gems ?? 0 }}"
+                             data-name="{{ addon.name }}"
+                             style="background:hsl(var(--card));border-color:hsl(var(--border));box-shadow:var(--shadow-card);transition:box-shadow 0.2s ease,transform 0.2s ease,border-color 0.15s ease,background 0.15s ease;">
+
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" class="addon-checkbox mt-0.5 w-4 h-4 shrink-0 cursor-pointer" style="accent-color:hsl(var(--green-mid));"/>
+                                <div class="min-w-0">
+                                    <p class="font-bold text-sm leading-tight" style="color:hsl(var(--foreground));">{{ addon.name }}</p>
+                                    <p class="text-xs mt-1 font-bold px-2 py-0.5 rounded-full inline-block"
+                                       style="background:hsl(var(--green-light) / 0.15);color:hsl(var(--green-light));">{{ addon.benefit }}</p>
+                                </div>
+                            </label>
+
+                            <p class="text-xs leading-relaxed" style="color:hsl(var(--muted-foreground));">{{ addon.desc }}</p>
+
+                            <div class="flex items-center justify-between pt-2 border-t mt-auto" style="border-color:hsl(var(--border));">
+                                <span class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Add-on cost</span>
+                                <div class="flex flex-col items-end gap-0.5">
+                                    <span class="text-base font-black" style="color:hsl(var(--gold));">+${{ addon.cost|number_format(0, '.', ',') }}</span>
+                                    {% if addon.gems %}
+                                    <span class="inline-flex items-center gap-1 text-sm font-black" style="color:hsl(var(--gem));">
+                                        <span class="text-sm leading-none">💎</span> +{{ addon.gems }} gems
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {# Sticky summary footer — always visible once an addon is checked #}
+            <div id="addon-summary" class="hidden px-6 py-4 flex items-center justify-between flex-wrap gap-4 border-t"
+                 style="background:hsl(var(--green-deep));border-color:hsl(var(--green-light) / 0.2);">
+                <div class="flex items-center gap-6 flex-wrap">
+                    {# Money track #}
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:hsl(var(--cream) / 0.6);">Base</p>
+                        <p class="text-base font-black" style="color:hsl(var(--cream));">${{ product.price|number_format(0, '.', ',') }}</p>
+                        {% if product.gems %}<p class="text-xs font-black" style="color:hsl(var(--cream));">💎 {{ product.gems }}</p>{% endif %}
+                    </div>
+                    <span style="color:hsl(var(--cream) / 0.4);">+</span>
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:hsl(var(--cream) / 0.6);">Upgrades</p>
+                        <p class="text-base font-black" style="color:hsl(var(--gold));" id="addon-cost-display">$0</p>
+                        <p class="text-xs font-black" id="addon-gems-display" style="color:hsl(var(--cream));display:none;">💎 0</p>
+                    </div>
+                    <span style="color:hsl(var(--cream) / 0.4);">=</span>
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-wider" style="color:hsl(var(--cream) / 0.6);">Total</p>
+                        <p class="text-xl font-black" style="color:hsl(var(--cream));" id="total-price-display">${{ product.price|number_format(0, '.', ',') }}</p>
+                        <p class="text-sm font-black" id="total-gems-display" style="color:hsl(var(--cream));{% if not product.gems %}display:none;{% endif %}">
+                            💎 {{ product.gems ?? 0 }}
+                        </p>
+                    </div>
+                </div>
+                <button onclick="openBuyModal(true)"
+                        class="btn-gold inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full text-base font-bold shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Buy with Upgrades
+                </button>
+            </div>
+        </section>
+        {% endif %}
+
+        {# ── Full specs table ── #}
+        <section>
+            <h2 class="text-xl font-black mb-4" style="color:hsl(var(--brown-dark));font-family:'Playfair Display',serif;">Full Specifications</h2>
+            <div class="rounded-2xl overflow-hidden border" style="border-color:hsl(var(--border));">
+                {% set spec_labels = {
+                    engine:         'Engine',
+                    power:          'Power',
+                    torque:         'Max Torque',
+                    transmission:   'Transmission',
+                    fuel_tank:      'Fuel Tank',
+                    consumption:    'Avg. Consumption',
+                    hydraulic_flow: 'Hydraulic Flow',
+                    max_speed:      'Max Speed',
+                    weight:         'Operating Weight',
+                    wheelbase:      'Wheelbase',
+                    tyres_front:    'Front Tyres',
+                    tyres_rear:     'Rear Tyres',
+                    pto_speed:      'PTO Speed',
+                    lift_capacity:  'Rear Lift Capacity',
+                    cab:            'Cabin',
+                    gps_ready:      'GPS Ready',
+                    warranty:       'Warranty',
+                    year:           'Model Year',
+                } %}
+                {% set spec_dict = product.specs %}
+                {% for key, label in spec_labels %}
+                    {% if attribute(spec_dict, key) is defined %}
+                    <div class="flex items-center {% if loop.index is odd %}{% else %}{% endif %} px-5 py-3"
+                         style="background:{{ loop.index is odd ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.4)' }};{{ not loop.last ? 'border-bottom:1px solid hsl(var(--border));' : '' }}">
+                        <span class="w-1/2 text-sm font-semibold" style="color:hsl(var(--muted-foreground));">{{ label }}</span>
+                        <span class="w-1/2 text-sm font-bold" style="color:hsl(var(--foreground));">{{ attribute(spec_dict, key) }}</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+
+        {# ── Back link ── #}
+        <div>
+            <a href="{{ path('showroom') }}?category={{ category }}"
+               class="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+               style="color:hsl(var(--green-mid));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to {{ category|capitalize }}
+            </a>
+        </div>
+
+    </main>
+</div>
+
+{# ══════════════════════════════════════════════
+   MODAL — Purchase Confirmation
+   ══════════════════════════════════════════════ #}
+<div id="modal-buy" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+         style="background:hsl(var(--card));border:1px solid hsl(var(--border));max-height:90vh;">
+
+        {# Header #}
+        <div class="flex items-center justify-between px-6 py-4 shrink-0"
+             style="background:hsl(var(--green-deep));border-bottom:1px solid hsl(var(--green-mid)/0.3);">
+            <div>
+                <h3 id="modal-title" class="text-base font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Confirm Purchase</h3>
+                <p id="modal-subtitle" class="text-xs mt-0.5" style="color:hsl(var(--cream)/0.65);">Review your order before confirming</p>
+            </div>
+            <button onclick="closeBuyModal()" class="p-1.5 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    style="color:hsl(var(--cream)/0.7);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        {# Scrollable body #}
+        <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+
+            {# Product summary strip #}
+            <div class="flex items-center gap-4 rounded-xl p-4"
+                 style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                <span class="text-4xl shrink-0">{{ product.icon }}</span>
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wider" style="color:hsl(var(--muted-foreground));">{{ product.brand }}</p>
+                    <p class="font-black text-base leading-tight" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">{{ product.name }}</p>
+                    <p class="text-xs mt-0.5" style="color:hsl(var(--muted-foreground));">{{ product.category }} · {{ product.condition }}</p>
+                </div>
+            </div>
+
+            {# Selected upgrades list — only shown in with-upgrades mode #}
+            <div id="modal-upgrades-section" class="hidden space-y-2">
+                <p class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Selected upgrades</p>
+                <div id="modal-upgrades-list" class="space-y-1.5"></div>
+            </div>
+
+            {# Balance check #}
+            <div class="rounded-xl p-4 space-y-3" style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+
+                {# Money rows #}
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Your balance</span>
+                    <span class="font-black" style="color:hsl(var(--gold));">$124,500</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Base price</span>
+                    <span class="font-black" style="color:hsl(var(--foreground));">-${{ product.price|number_format(0, '.', ',') }}</span>
+                </div>
+                <div id="modal-upgrades-cost-row" class="hidden flex items-center justify-between text-sm">
+                    <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Upgrades cost</span>
+                    <span id="modal-upgrades-cost-val" class="font-black" style="color:hsl(var(--foreground));"></span>
+                </div>
+                <div style="border-top:1px solid hsl(var(--border));"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Remaining balance</span>
+                    <span id="modal-money-remaining" class="text-lg font-black"></span>
+                </div>
+
+                {# Gems rows — shown only when product or upgrades cost gems #}
+                <div id="modal-gems-block" class="hidden pt-1 space-y-2" style="border-top:1px solid hsl(var(--border));">
+                    <div class="flex items-center justify-between text-sm pt-1">
+                        <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Your gems</span>
+                        <span class="font-black inline-flex items-center gap-1" style="color:hsl(var(--gem));">💎 850</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Base gems cost</span>
+                        <span class="font-black inline-flex items-center gap-1" style="color:hsl(var(--foreground));">💎 -{{ product.gems ?? 0 }}</span>
+                    </div>
+                    <div id="modal-upgrades-gems-row" class="hidden flex items-center justify-between text-sm">
+                        <span class="font-semibold" style="color:hsl(var(--muted-foreground));">Upgrades gems cost</span>
+                        <span id="modal-upgrades-gems-val" class="font-black" style="color:hsl(var(--foreground));"></span>
+                    </div>
+                    <div style="border-top:1px solid hsl(var(--border));"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold" style="color:hsl(var(--foreground));">Remaining gems</span>
+                        <span id="modal-gems-remaining" class="text-lg font-black"></span>
+                    </div>
+                </div>
+            </div>
+
+            {# Warnings #}
+            <div id="modal-warning" class="hidden rounded-xl px-4 py-3 flex items-start gap-3"
+                 style="background:hsl(var(--destructive)/0.08);border:1px solid hsl(var(--destructive)/0.25);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--destructive));flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <p id="modal-warning-text" class="text-sm font-semibold" style="color:hsl(var(--destructive));"></p>
+            </div>
+
+            {# Confirm checkbox #}
+            <label id="modal-confirm-wrap" class="flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors hover:bg-muted"
+                   style="border:1px solid hsl(var(--border));">
+                <input type="checkbox" id="modal-confirm-check" onchange="updateModalBtn()" class="mt-0.5 shrink-0" style="accent-color:hsl(var(--green-mid));">
+                <span class="text-sm" style="color:hsl(var(--foreground));">
+                    I confirm I want to purchase <strong id="modal-confirm-name">{{ product.name }}</strong> and understand this action cannot be undone.
+                </span>
+            </label>
+        </div>
+
+        {# Footer #}
+        <div class="px-6 py-4 shrink-0 flex gap-3" style="border-top:1px solid hsl(var(--border));">
+            <button onclick="closeBuyModal()"
+                    class="flex-1 px-4 py-2.5 rounded-full text-sm font-bold"
+                    style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));">
+                Cancel
+            </button>
+            <button id="modal-confirm-btn" disabled
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold opacity-40 cursor-not-allowed"
+                    style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span id="modal-confirm-btn-label">Confirm Purchase</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+var PLAYER_BALANCE = 124500;
+var PLAYER_GEMS    = 850;
+var BASE_PRICE     = {{ product.price }};
+var BASE_GEMS      = {{ product.gems ?? 0 }};
+
+function openBuyModal(withUpgrades) {
+    // Collect selected upgrades if needed
+    var upgrades   = [];
+    var extraMoney = 0;
+    var extraGems  = 0;
+
+    if (withUpgrades) {
+        document.querySelectorAll('.addon-checkbox:checked').forEach(function (cb) {
+            var card = cb.closest('.addon-card');
+            var cost = parseInt(card.dataset.cost, 10) || 0;
+            var gems = parseInt(card.dataset.gems, 10) || 0;
+            extraMoney += cost;
+            extraGems  += gems;
+            upgrades.push({ name: card.dataset.name, cost: cost, gems: gems });
+        });
+    }
+
+    var totalMoney = BASE_PRICE + extraMoney;
+    var totalGems  = BASE_GEMS  + extraGems;
+    var moneyLeft  = PLAYER_BALANCE - totalMoney;
+    var gemsLeft   = PLAYER_GEMS    - totalGems;
+    var canMoney   = moneyLeft >= 0;
+    var canGems    = totalGems === 0 || gemsLeft >= 0;
+    var canBuy     = canMoney && canGems;
+
+    // Header
+    document.getElementById('modal-title').textContent =
+        withUpgrades ? 'Confirm Purchase + Upgrades' : 'Confirm Purchase';
+    document.getElementById('modal-subtitle').textContent =
+        withUpgrades && upgrades.length
+            ? upgrades.length + ' upgrade' + (upgrades.length > 1 ? 's' : '') + ' selected'
+            : 'Base machine only — no upgrades';
+
+    // Upgrades list
+    var upgradesSection = document.getElementById('modal-upgrades-section');
+    var upgradesList    = document.getElementById('modal-upgrades-list');
+    var upgradesCostRow = document.getElementById('modal-upgrades-cost-row');
+    var upgradesGemsRow = document.getElementById('modal-upgrades-gems-row');
+
+    if (withUpgrades && upgrades.length) {
+        upgradesList.innerHTML = '';
+        upgrades.forEach(function (u) {
+            var gemsTag = u.gems ? '<span class="ml-1 font-black" style="color:hsl(var(--gem));">+ 💎 ' + u.gems + '</span>' : '';
+            upgradesList.innerHTML +=
+                '<div class="flex items-center justify-between gap-3 text-sm py-1.5" style="border-bottom:1px solid hsl(var(--border));">' +
+                '<span class="font-medium" style="color:hsl(var(--foreground));">' + u.name + '</span>' +
+                '<span class="font-black shrink-0" style="color:hsl(var(--gold));">+$' + u.cost.toLocaleString() + gemsTag + '</span>' +
+                '</div>';
+        });
+        upgradesSection.classList.remove('hidden');
+
+        // Upgrades money cost row
+        document.getElementById('modal-upgrades-cost-val').textContent = '-$' + extraMoney.toLocaleString();
+        upgradesCostRow.classList.remove('hidden');
+
+        // Upgrades gems cost row
+        if (extraGems > 0) {
+            document.getElementById('modal-upgrades-gems-val').innerHTML = '💎 -' + extraGems;
+            upgradesGemsRow.classList.remove('hidden');
+        } else {
+            upgradesGemsRow.classList.add('hidden');
+        }
+    } else {
+        upgradesSection.classList.add('hidden');
+        upgradesCostRow.classList.add('hidden');
+        upgradesGemsRow.classList.add('hidden');
+    }
+
+    // Money remaining
+    var moneyEl = document.getElementById('modal-money-remaining');
+    moneyEl.textContent = (canMoney ? '' : '-') + '$' + Math.abs(moneyLeft).toLocaleString();
+    moneyEl.style.color = canMoney ? 'hsl(var(--green-mid))' : 'hsl(var(--destructive))';
+
+    // Gems block
+    var gemsBlock = document.getElementById('modal-gems-block');
+    if (totalGems > 0) {
+        gemsBlock.classList.remove('hidden');
+        var gemsEl = document.getElementById('modal-gems-remaining');
+        gemsEl.textContent = (canGems ? '' : '-') + Math.abs(gemsLeft) + ' gems';
+        gemsEl.style.color = canGems ? 'hsl(var(--gem))' : 'hsl(var(--destructive))';
+    } else {
+        gemsBlock.classList.add('hidden');
+    }
+
+    // Warning
+    var warning     = document.getElementById('modal-warning');
+    var warningText = document.getElementById('modal-warning-text');
+    if (!canBuy) {
+        var msgs = [];
+        if (!canMoney) msgs.push('You need $' + Math.abs(moneyLeft).toLocaleString() + ' more.');
+        if (!canGems)  msgs.push('You need ' + Math.abs(gemsLeft) + ' more gems.');
+        warningText.textContent = 'Insufficient funds. ' + msgs.join(' ');
+        warning.classList.remove('hidden');
+    } else {
+        warning.classList.add('hidden');
+    }
+
+    // Confirm checkbox
+    var confirmWrap = document.getElementById('modal-confirm-wrap');
+    confirmWrap.style.opacity      = canBuy ? '1' : '0.45';
+    confirmWrap.style.pointerEvents = canBuy ? '' : 'none';
+    document.getElementById('modal-confirm-check').checked = false;
+    document.getElementById('modal-confirm-btn-label').textContent =
+        withUpgrades && upgrades.length ? 'Confirm + Upgrades' : 'Confirm Purchase';
+    updateModalBtn();
+
+    // Show
+    var modal = document.getElementById('modal-buy');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    modal.addEventListener('click', function bd(e) {
+        if (e.target === modal) { closeBuyModal(); modal.removeEventListener('click', bd); }
+    });
+}
+
+function closeBuyModal() {
+    document.getElementById('modal-buy').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function updateModalBtn() {
+    var checked = document.getElementById('modal-confirm-check').checked;
+    var btn = document.getElementById('modal-confirm-btn');
+    btn.disabled      = !checked;
+    btn.style.opacity = checked ? '1' : '0.4';
+    btn.style.cursor  = checked ? 'pointer' : 'not-allowed';
+}
+</script>
+
+<script>
+(function () {
+    // Addon cards — click whole card, highlight border, live total
+    var basePrice    = {{ product.price }};
+    var baseGems     = {{ product.gems ?? 0 }};
+    var summary      = document.getElementById('addon-summary');
+    var addonDisplay = document.getElementById('addon-cost-display');
+    var totalDisplay = document.getElementById('total-price-display');
+    var addonGemsDisplay = document.getElementById('addon-gems-display');
+    var totalGemsDisplay = document.getElementById('total-gems-display');
+
+    function fmt(n) { return '$' + n.toLocaleString('en-US'); }
+
+    function recalc() {
+        var totalMoney = 0;
+        var totalGems  = 0;
+        document.querySelectorAll('.addon-checkbox:checked').forEach(function (cb) {
+            var card = cb.closest('.addon-card');
+            totalMoney += parseInt(card.dataset.cost, 10)  || 0;
+            totalGems  += parseInt(card.dataset.gems, 10)  || 0;
+        });
+
+        if (totalMoney > 0 || totalGems > 0) {
+            summary.classList.remove('hidden');
+            addonDisplay.textContent = '+' + fmt(totalMoney);
+            totalDisplay.textContent = fmt(basePrice + totalMoney);
+
+            // Gems in upgrades column
+            if (totalGems > 0) {
+                addonGemsDisplay.textContent = '💎 +' + totalGems;
+                addonGemsDisplay.style.display = '';
+            } else {
+                addonGemsDisplay.style.display = 'none';
+            }
+
+            // Total gems column
+            var grandGems = baseGems + totalGems;
+            if (grandGems > 0) {
+                totalGemsDisplay.textContent = '💎 ' + grandGems;
+                totalGemsDisplay.style.display = '';
+            } else {
+                totalGemsDisplay.style.display = 'none';
+            }
+        } else {
+            summary.classList.add('hidden');
+        }
+    }
+
+    document.querySelectorAll('.addon-card').forEach(function (card) {
+        var cb = card.querySelector('.addon-checkbox');
+
+        // Whole-card click toggles checkbox
+        card.addEventListener('click', function (e) {
+            if (e.target === cb) return; // native checkbox click handles itself
+            cb.checked = !cb.checked;
+            updateCard(card, cb.checked);
+            recalc();
+        });
+
+        cb.addEventListener('change', function () {
+            updateCard(card, cb.checked);
+            recalc();
+        });
+
+        // Hover
+        card.addEventListener('mouseenter', function () {
+            if (!cb.checked) card.style.borderColor = 'hsl(var(--green-light))';
+            card.style.boxShadow = '0 8px 28px -4px hsl(25 55% 14% / 0.2)';
+            card.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function () {
+            if (!cb.checked) card.style.borderColor = 'hsl(var(--border))';
+            card.style.boxShadow = 'var(--shadow-card)';
+            card.style.transform = '';
+        });
+    });
+
+    function updateCard(card, checked) {
+        card.style.borderColor    = checked ? 'hsl(var(--green-mid))' : 'hsl(var(--border))';
+        card.style.background     = checked ? 'hsl(var(--green-mid) / 0.06)' : 'hsl(var(--card))';
+    }
+
+
+    // Mobile nav
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    // User dropdown
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    // Desktop nav dropdowns
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+})();
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,535 @@
+{% extends 'base.html.twig' %}
+{% block title %}Blog Post — Farm Manager{% endblock %}
+{% block body %}
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'), children: [] },
+    { label: 'Fields',      href: path('fields'),    children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Roadmap',     href: path('blog'),      children: [] },
+] %}
+{# ── All posts data (same as index) ── #}
+{% set all_posts = [
+    {
+        slug: 'v1-4-0-seasonal-events',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.4.0',
+        date: '2026-02-18',
+        title: 'Seasonal Events & Weather Rework',
+        excerpt: 'We have completely redesigned the weather system. Storms now cascade over multiple days and affect soil moisture for up to a week. Seasonal events like the Harvest Festival and Spring Fair unlock limited-time contracts with premium payouts.',
+        highlights: ['Dynamic multi-day storm system', 'Soil moisture persistence', 'Harvest Festival limited-time contracts', 'Spring Fair vendor bonuses', 'New weather alerts in dashboard'],
+        body: [
+            { type: 'h2', content: 'Overview' },
+            { type: 'p', content: 'Season v1.4.0 is our largest weather rework to date. The old single-day rain toggle has been completely replaced with a physics-informed multi-day storm simulation that takes into account wind speed, cloud cover and soil saturation.' },
+            { type: 'h2', content: 'Storm System' },
+            { type: 'p', content: 'Storms now build up over 1–3 in-game days before hitting your farm. You will receive an early warning notification 24 hours in advance, giving you time to park heavy machinery and activate field covers where available. After a storm, soil moisture levels persist for up to 7 days, affecting ploughing speed and crop growth rates.' },
+            { type: 'h2', content: 'Seasonal Events' },
+            { type: 'p', content: 'The Harvest Festival runs for 5 in-game days at the end of Autumn. During this period, market prices for grain crops increase by up to 35%, and you can access special festival contracts with 2x the standard payout. The Spring Fair returns similarly at the start of Spring, boosting seed prices and unlocking exclusive planting equipment.' },
+            { type: 'h2', content: 'Bug Fixes' },
+            { type: 'p', content: 'Fixed an issue where rain would cancel an in-progress harvest without notifying the player. Fixed soil moisture not resetting between seasons. Fixed the weather icon in the dashboard showing the wrong forecast after midnight.' },
+        ],
+        author: 'Dev Team',
+        author_avatar: '👨‍💻',
+        read_min: 4,
+        pinned: true,
+    },
+    {
+        slug: 'roadmap-q2-2026',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2026-02-10',
+        title: 'Q2 2026 Roadmap: Multiplayer Co-op & Trade Routes',
+        excerpt: 'Our biggest update yet is coming this quarter. We are building real-time multiplayer co-op so you can team up with friends, share fields and split contract earnings. Trade routes will let you establish recurring deliveries between markets.',
+        highlights: ['Real-time multiplayer co-op (up to 4 players)', 'Shared field ownership', 'Contract revenue splitting', 'Trade route system', 'Cross-server market prices'],
+        body: [
+            { type: 'h2', content: 'Multiplayer Co-op' },
+            { type: 'p', content: 'Starting Q2 2026, you will be able to invite up to 3 other players to join your farm as co-farmers. Each co-farmer can be assigned specific roles: Driver Manager, Field Supervisor or Market Trader. Revenue is split according to a percentage you configure when creating the co-op.' },
+            { type: 'h2', content: 'Shared Field Ownership' },
+            { type: 'p', content: 'Fields can now be jointly owned by all members of a co-op. The purchase cost is split evenly and each member receives a proportional share of the yield bonus. Drawbacks are also shared, so choose your co-op fields wisely.' },
+            { type: 'h2', content: 'Trade Routes' },
+            { type: 'p', content: 'Trade routes allow you to set up a recurring contract between a field and a market. Once established, a driver will automatically pick up every harvest and deliver it to the assigned market without you needing to create individual contracts each time. Trade routes can be paused, rerouted or cancelled at any time.' },
+            { type: 'h2', content: 'Timeline' },
+            { type: 'p', content: 'Multiplayer co-op enters closed beta in April 2026. Trade routes are planned for May 2026. Cross-server market prices will launch alongside the full public release in June 2026.' },
+        ],
+        author: 'Product Team',
+        author_avatar: '🗺️',
+        read_min: 6,
+        pinned: true,
+    },
+    {
+        slug: 'v1-3-5-driver-improvements',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.3.5',
+        date: '2026-01-30',
+        title: 'Driver AI Improvements & Salary Renegotiation',
+        excerpt: 'Elite drivers now make smarter routing decisions when multiple contracts are assigned. You can also open a renegotiation dialog after 30 in-game days to adjust salaries based on performance and market rates.',
+        highlights: ['Smart multi-contract routing for elite drivers', 'Salary renegotiation dialog', 'Driver morale system improvements', 'XP gain tuning for junior levels', 'Bug fix: drivers no longer clip through fences'],
+        body: [
+            { type: 'h2', content: 'Driver AI' },
+            { type: 'p', content: 'Elite and Expert drivers now evaluate the distance, payout and estimated completion time of all pending contracts before deciding which to tackle next. This reduces idle time by an average of 22% in farms with 3 or more active contracts.' },
+            { type: 'h2', content: 'Salary Renegotiation' },
+            { type: 'p', content: 'After a driver has been with you for 30 in-game days, a Renegotiate button appears in their profile. You can increase or decrease their salary by up to 20%. Drivers with high morale are more likely to accept a decrease; drivers with low morale may demand an increase or leave.' },
+            { type: 'h2', content: 'XP Tuning' },
+            { type: 'p', content: 'Junior drivers were levelling too slowly. XP gains from contracts have been increased by 15% for Rookie and Junior levels. Elite drivers now earn bonus XP for completing contracts under estimated time.' },
+        ],
+        author: 'Dev Team',
+        author_avatar: '👨‍💻',
+        read_min: 3,
+        pinned: false,
+    },
+    {
+        slug: 'new-crops-canola-sorghum',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.3.0',
+        date: '2026-01-15',
+        title: 'New Crops: Canola, Sorghum & Triticale',
+        excerpt: 'Three new crops have been added to the game. Canola brings high oil value but requires a specialised harvester header. Sorghum thrives on dryland fields and commands premium pricing in desert markets. Triticale is ideal for winter contracts.',
+        highlights: ['Canola — requires Flex Header attachment', 'Sorghum — drought-resistant, high desert price', 'Triticale — new winter crop cycle', 'Updated market price tables', 'New fertiliser recipes for oil crops'],
+        body: [
+            { type: 'h2', content: 'Canola' },
+            { type: 'p', content: 'Canola is a high-value oil crop available from Spring. It requires a Flex Header attachment to harvest. Market price averages $620/tonne with peaks during Summer. Canola benefits from Blacksoil Basin and River Bend East fields.' },
+            { type: 'h2', content: 'Sorghum' },
+            { type: 'p', content: 'Sorghum is a drought-resistant cereal ideal for Sandy Flats, Dusty Mesa and other dry-terrain fields. It commands up to 40% premium pricing at desert markets. Sorghum has a longer growing cycle but lower irrigation costs.' },
+            { type: 'h2', content: 'Triticale' },
+            { type: 'p', content: 'Triticale fills the Winter crop slot alongside Winter Wheat and Rye. It has moderate yield and value but is available on fields with a short growing season where other winter crops would fail.' },
+        ],
+        author: 'Content Team',
+        author_avatar: '🌱',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'showroom-expansion-harvesters',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.8',
+        date: '2025-12-20',
+        title: 'Showroom Expansion: 8 New Harvesters',
+        excerpt: 'Eight new harvester models from Claas, Case IH and New Holland are now available in the Showroom.',
+        highlights: ['8 new harvester models', 'Claas Lexion 8900 — flagship model', 'New Holland CR10.90 — wide header support', 'Livery customisation system', 'Price adjustment for legacy harvesters'],
+        body: [
+            { type: 'h2', content: 'New Models' },
+            { type: 'p', content: 'Eight brand-new harvester models have been added to the Showroom across three manufacturers. The Claas Lexion 8900 is our flagship model with the highest throughput in the game at 85 t/h. The New Holland CR10.90 supports the widest headers and is ideal for Golden Plains.' },
+            { type: 'h2', content: 'Livery System' },
+            { type: 'p', content: 'All new harvesters support livery customisation. You can change the primary body colour, add racing stripes and apply decals. Livery options can be purchased with gems or unlocked through seasonal achievements.' },
+        ],
+        author: 'Content Team',
+        author_avatar: '🚜',
+        read_min: 4,
+        pinned: false,
+    },
+    {
+        slug: 'roadmap-gem-economy',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2025-12-05',
+        title: 'Upcoming: Gem Economy Expansion',
+        excerpt: 'We are expanding the in-game gem system. Gems will soon be earnable through seasonal challenges, leaderboard rankings and special contracts.',
+        highlights: ['Gem rewards for seasonal challenges', 'Leaderboard gem prizes', 'Gem-only premium fields', 'Gem-accelerated contract timer', 'Weekly gem bundle offers'],
+        body: [
+            { type: 'h2', content: 'Earning Gems' },
+            { type: 'p', content: 'Currently gems are only available for purchase. In Q1 2026 we are introducing 3 new ways to earn them: completing seasonal challenge tracks (up to 200 gems/season), finishing in the top 10 of the leaderboard (50–500 gems), and completing rare special contracts marked with a gem icon.' },
+            { type: 'h2', content: 'Spending Gems' },
+            { type: 'p', content: 'New gem-exclusive fields will be added that cannot be purchased with regular currency. The gem-accelerated contract timer will let you spend gems to speed up long haul contracts by up to 50%. Weekly bundles will offer curated gem deals for specific tools or upgrades.' },
+        ],
+        author: 'Product Team',
+        author_avatar: '💎',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'v1-2-5-performance-update',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.5',
+        date: '2025-11-28',
+        title: 'Performance Update & Mobile Optimisation',
+        excerpt: 'This patch significantly reduces initial load times on mobile devices.',
+        highlights: ['50% faster initial load on mobile', 'Lazy-loaded dashboard cards', 'WebP image delivery in Showroom', 'Fixed memory leaks in sessions > 4h', 'Reduced CSS bundle size by 30%'],
+        body: [
+            { type: 'h2', content: 'Load Time Improvements' },
+            { type: 'p', content: 'The initial page load on a mid-range mobile device has been reduced from ~4.2s to ~2.1s through aggressive code splitting, deferred script loading and serving images in WebP format. The CSS bundle has been pruned of unused utility classes, reducing it by 30%.' },
+            { type: 'h2', content: 'Memory Leak Fixes' },
+            { type: 'p', content: 'Sessions longer than 4 hours were accumulating DOM event listeners that were never cleaned up. These have been properly disposed. Players should notice significantly less browser memory usage during long farming sessions.' },
+        ],
+        author: 'Dev Team',
+        author_avatar: '⚡',
+        read_min: 3,
+        pinned: false,
+    },
+    {
+        slug: 'v1-2-0-fields-update',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.2.0',
+        date: '2025-11-10',
+        title: 'Fields System — Full Release',
+        excerpt: 'The Fields system is now fully live with 24 unique purchasable fields.',
+        highlights: ['24 unique purchasable fields', 'Soil & terrain system', 'Per-field yield multipliers', 'Field-exclusive contract pool', 'Buy field modal with gem support'],
+        body: [
+            { type: 'h2', content: 'Fields System' },
+            { type: 'p', content: 'After a long development cycle, the Fields system is fully released. You can now browse and purchase 24 unique fields, each with a distinct soil type, terrain profile, set of perks and potential drawbacks. Owning a field provides yield bonuses and unlocks field-specific contracts.' },
+            { type: 'h2', content: 'Purchasing' },
+            { type: 'p', content: 'Fields can be purchased with in-game currency, and some premium fields also require gems. The purchase flow includes a detailed summary modal showing your remaining balance after the purchase so you can make an informed decision.' },
+        ],
+        author: 'Dev Team',
+        author_avatar: '🌾',
+        read_min: 4,
+        pinned: false,
+    },
+    {
+        slug: 'beta-launch-recap',
+        tag: 'news',
+        tag_label: 'News',
+        version: null,
+        date: '2025-10-01',
+        title: 'Beta Launch Recap & Thank You',
+        excerpt: 'We launched our closed beta with over 5,000 farmers. The feedback was incredible.',
+        highlights: ['5,000+ beta participants', 'Top 10 bugs resolved', 'Feature votes summary', 'Roadmap adjustments based on feedback', 'Open beta date announced'],
+        body: [
+            { type: 'h2', content: 'Thank You' },
+            { type: 'p', content: 'We are overwhelmed by the positive response to our closed beta. Over 5,000 farmers joined us and played a combined 120,000 hours. Your bug reports, suggestions and enthusiasm have directly shaped the direction of the game.' },
+            { type: 'h2', content: 'Top Issues Fixed' },
+            { type: 'p', content: 'The top 10 reported bugs including the infamous "invisible tractor" glitch, contract payouts not registering and the market price display showing negative values have all been resolved. A full list is available on our Discord.' },
+            { type: 'h2', content: 'Open Beta' },
+            { type: 'p', content: 'Based on your feedback, we are moving the open beta forward by two weeks. The open beta will launch November 1, 2025. Invite a friend using your referral code and both of you will receive 50 bonus gems.' },
+        ],
+        author: 'Community Team',
+        author_avatar: '🎉',
+        read_min: 7,
+        pinned: false,
+    },
+    {
+        slug: 'roadmap-leaderboards',
+        tag: 'roadmap',
+        tag_label: 'Roadmap',
+        version: null,
+        date: '2025-09-15',
+        title: 'Upcoming: Global Leaderboards & Seasons',
+        excerpt: 'Competitive farming is coming. Global leaderboards will track total earnings, contracts completed and field ownership.',
+        highlights: ['Global earnings leaderboard', 'Season-based ranking resets', 'Exclusive cosmetic prizes', 'Regional leaderboards', 'Partnership leaderboards for co-op farms'],
+        body: [
+            { type: 'h2', content: 'Global Leaderboards' },
+            { type: 'p', content: 'Three leaderboard categories will launch simultaneously: Total Season Earnings, Contracts Completed and Fields Owned. Rankings reset at the start of each in-game season, giving every farmer a fair chance to compete.' },
+            { type: 'h2', content: 'Prizes' },
+            { type: 'p', content: 'Top 3 players in each category receive exclusive cosmetic prizes: a custom tractor livery, a title badge displayed on their profile and a unique field banner. Prizes are cosmetic only — no pay-to-win advantages.' },
+        ],
+        author: 'Product Team',
+        author_avatar: '🏆',
+        read_min: 5,
+        pinned: false,
+    },
+    {
+        slug: 'v1-0-0-launch',
+        tag: 'changelog',
+        tag_label: 'Changelog',
+        version: 'v1.0.0',
+        date: '2025-08-01',
+        title: 'Farm Manager v1.0.0 — Official Launch!',
+        excerpt: 'After months of development and a successful beta, Farm Manager v1.0.0 is officially live.',
+        highlights: ['Full contract system', 'Showroom with 20+ tools', 'Driver hiring & management', 'Markets with 12 locations', 'Gem economy foundation'],
+        body: [
+            { type: 'h2', content: 'Launch Day' },
+            { type: 'p', content: 'Farm Manager v1.0.0 is live. Thank you for believing in us through every alpha, every beta bug and every delay. Today we start the real journey together.' },
+            { type: 'h2', content: 'What is Included' },
+            { type: 'p', content: 'v1.0.0 ships with the full contract system, a Showroom with 20+ tools across 4 categories, driver hiring and management, 12 market locations and the foundation of the gem economy. This is just the beginning.' },
+            { type: 'h2', content: 'What is Coming Next' },
+            { type: 'p', content: 'The roadmap is packed. Fields, multiplayer co-op, seasonal events and leaderboards are all in active development. Follow this blog to stay up to date with every release.' },
+        ],
+        author: 'Dev Team',
+        author_avatar: '🚀',
+        read_min: 8,
+        pinned: false,
+    },
+] %}
+{# ── Find post by slug ── #}
+{% set post = null %}
+{% for p in all_posts %}
+    {% if p.slug == slug %}
+        {% set post = p %}
+    {% endif %}
+{% endfor %}
+{# ── Tag colours ── #}
+{% set tag_styles = {
+    changelog: 'background:hsl(var(--green-mid)/0.12);color:hsl(var(--green-mid));border:1px solid hsl(var(--green-mid)/0.3);',
+    roadmap:   'background:hsl(220 70% 55% / 0.12);color:hsl(220 70% 65%);border:1px solid hsl(220 70% 55% / 0.3);',
+    news:      'background:hsl(var(--gold)/0.12);color:hsl(var(--gold));border:1px solid hsl(var(--gold)/0.3);',
+} %}
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                    aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}"
+                               class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)] {{ item.label == 'Roadmap' ? 'font-bold' : '' }}"
+                       style="color:hsl(var(--cream) {{ item.label == 'Roadmap' ? '' : '/ 0.85' }});">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span>
+                    <span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+    {# ── Main ── #}
+    <main class="max-w-3xl mx-auto px-5 py-10">
+        {# Back link #}
+        <a href="{{ path('blog') }}"
+           class="inline-flex items-center gap-2 text-sm font-semibold mb-8 transition-colors hover:gap-3"
+           style="color:hsl(var(--green-mid));">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Roadmap &amp; Changelog
+        </a>
+        {% if post %}
+        {# ── Post ── #}
+        <article>
+            {# Header bar #}
+            <div class="flex flex-wrap items-center gap-2 mb-5">
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                      style="{{ tag_styles[post.tag] }}">
+                    {% if post.tag == 'changelog' %}🔧{% elseif post.tag == 'roadmap' %}🗺️{% else %}📢{% endif %}
+                    {{ post.tag_label }}
+                </span>
+                {% if post.version %}
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded"
+                      style="background:hsl(var(--muted));color:hsl(var(--foreground));">{{ post.version }}</span>
+                {% endif %}
+                {% if post.pinned %}
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                      style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold)/0.3);">
+                    📌 Pinned
+                </span>
+                {% endif %}
+                <time class="text-xs font-medium ml-auto" style="color:hsl(var(--muted-foreground));">
+                    {{ post.date|date('F j, Y') }}
+                </time>
+            </div>
+            {# Title #}
+            <h1 class="text-3xl sm:text-4xl font-black leading-tight mb-4"
+                style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">
+                {{ post.title }}
+            </h1>
+            {# Author + read time #}
+            <div class="flex items-center gap-3 pb-6 mb-6" style="border-bottom:2px solid hsl(var(--border));">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
+                     style="background:hsl(var(--muted));border:1px solid hsl(var(--border));">
+                    {{ post.author_avatar }}
+                </div>
+                <div>
+                    <p class="text-sm font-bold" style="color:hsl(var(--foreground));">{{ post.author }}</p>
+                    <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ post.read_min }} min read</p>
+                </div>
+            </div>
+            {# Excerpt / lead #}
+            <p class="text-base leading-relaxed mb-8 font-medium" style="color:hsl(var(--foreground) / 0.75);">
+                {{ post.excerpt }}
+            </p>
+            {# Highlights box #}
+            <div class="rounded-2xl p-5 mb-8 space-y-3"
+                 style="background:hsl(var(--green-mid) / 0.06);border:1px solid hsl(var(--green-mid) / 0.2);">
+                <p class="text-xs font-bold uppercase tracking-widest mb-1" style="color:hsl(var(--green-mid));">What's in this update</p>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {% for item in post.highlights %}
+                    <li class="flex items-center gap-2 text-sm font-medium" style="color:hsl(var(--foreground));">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--green-mid));flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+                        {{ item }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {# Body content #}
+            <div class="space-y-5 prose-farm">
+                {% for block in post.body %}
+                    {% if block.type == 'h2' %}
+                    <h2 class="text-xl sm:text-2xl font-black mt-8 mb-2 pt-6"
+                        style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;border-top:1px solid hsl(var(--border));">
+                        {{ block.content }}
+                    </h2>
+                    {% elseif block.type == 'p' %}
+                    <p class="text-base leading-relaxed" style="color:hsl(var(--foreground) / 0.8);">{{ block.content }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {# Footer #}
+            <div class="mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+                 style="border-top:2px solid hsl(var(--border));">
+                <a href="{{ path('blog') }}"
+                   class="inline-flex items-center gap-2 text-sm font-bold transition-colors"
+                   style="color:hsl(var(--green-mid));">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    All posts
+                </a>
+                <p class="text-xs" style="color:hsl(var(--muted-foreground));">Published {{ post.date|date('F j, Y') }} · {{ post.read_min }} min read</p>
+            </div>
+        </article>
+        {% else %}
+        {# ── 404 for unknown slug ── #}
+        <div class="text-center py-24 space-y-4">
+            <div class="text-6xl">📭</div>
+            <h1 class="text-3xl font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Post not found</h1>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">The post you are looking for doesn't exist or has been removed.</p>
+            <a href="{{ path('blog') }}"
+               class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-full text-sm font-bold"
+               style="background:hsl(var(--green-mid));color:hsl(var(--cream));">
+                Back to Roadmap
+            </a>
+        </div>
+        {% endif %}
+    </main>
+</div>
+<script>
+(function () {
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+            m.classList.add('hidden');
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,329 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard',  href: path('dashboard'), children: [] },
+    { label: 'Showroom',   href: path('showroom'),  children: [
+        { label: 'Tractors',    href: path('showroom') ~ '?category=tractors'    },
+        { label: 'Harvesters',  href: path('showroom') ~ '?category=harvesters'  },
+        { label: 'Attachments', href: path('showroom') ~ '?category=attachments' },
+        { label: 'Trailers',    href: path('showroom') ~ '?category=trailers'    },
+    ]},
+    { label: 'Market', href: '#', children: [
+        { label: 'Buy Seeds',     href: '#' },
+        { label: 'Sell Crops',    href: path('markets') },
+        { label: 'Auction House', href: '#' },
+    ]},
+    { label: 'Contracts',   href: path('contracts'),   children: [] },
+    { label: 'Fields',      href: path('fields'),      children: [] },
+    { label: 'Hire Driver', href: path('hire_driver'), children: [] },
+    { label: 'Drivers',     href: path('drivers'),     children: [] },
+    { label: 'Leaderboard', href: '#', children: [
+        { label: 'Users',        href: '#' },
+        { label: 'Partnerships', href: '#' },
+    ]},
+] %}
+
+{% set all_notifications = [
+    { id: 1,  type: 'contract', icon: '📋', title: 'Contract C-002 completed',           body: 'Claas Lexion 770 finished harvesting wheat on Sunrise Meadow. Payout of $7,800 has been credited to your account.',  time: '5 min ago',   read: false },
+    { id: 2,  type: 'warning',  icon: '⚠️', title: 'Low fuel — Fendt 942 Vario',         body: 'Fuel level is critically low at 12 %. Refuel the vehicle before the next transport run to avoid contract delays.',    time: '23 min ago',  read: false },
+    { id: 3,  type: 'driver',   icon: '👷', title: 'New driver available for hire',       body: 'A level-4 experienced driver is currently available. Visit the hiring page to review their profile and daily rate.',  time: '1 hr ago',    read: false },
+    { id: 4,  type: 'market',   icon: '📈', title: 'Wheat price spike',                  body: 'Wheat is now trading at $312/t — up 18 % from yesterday. Consider selling crops stored in your silos now.',           time: '3 hr ago',    read: true  },
+    { id: 5,  type: 'field',    icon: '🌱', title: 'Field #7 ready to harvest',           body: 'Sandy Flats crop has reached full maturity. Assign a harvester and driver to maximise your seasonal yield.',          time: '6 hr ago',    read: true  },
+    { id: 6,  type: 'contract', icon: '📋', title: 'Contract C-009 paused',               body: 'Fendt Ideal 10T on Hilltop Plateau paused due to weather conditions. Resume when conditions improve.',               time: '8 hr ago',    read: true  },
+    { id: 7,  type: 'market',   icon: '📉', title: 'Canola price drop',                   body: 'Canola has dropped to $198/t — down 9 % from last week. You may want to hold until prices recover.',                 time: '12 hr ago',   read: true  },
+    { id: 8,  type: 'field',    icon: '🌾', title: 'Field #3 (North Ridge) ready',        body: 'North Ridge is ready for the next ploughing cycle. Plan your upcoming contracts accordingly.',                        time: '1 day ago',   read: true  },
+    { id: 9,  type: 'driver',   icon: '👷', title: 'Erik Svensson levelled up',           body: 'Erik Svensson has reached Level 5 after accumulating over 12,000 XP. His daily salary has been adjusted.',          time: '1 day ago',   read: true  },
+    { id: 10, type: 'warning',  icon: '⚠️', title: 'Silo B reaching capacity',            body: 'Silo B is at 92 % capacity. Move or sell stored grain before your next harvest to avoid overflow losses.',           time: '2 days ago',  read: true  },
+    { id: 11, type: 'contract', icon: '📋', title: 'Contract C-007 completed',            body: 'Valtra T254 finished seeding North Ridge. Field has been flagged as active and will be ready for harvest soon.',     time: '2 days ago',  read: true  },
+    { id: 12, type: 'market',   icon: '📈', title: 'Barley demand up at River Bend',      body: 'The River Bend market is offering a premium of $28/t on Barley deliveries this week only.',                         time: '3 days ago',  read: true  },
+    { id: 13, type: 'field',    icon: '🌱', title: 'New field unlocked — Frosty Acres',   body: 'Frosty Acres (Field #11) is now available for purchase in the Fields marketplace. It comes with a cold-climate bonus.',time: '4 days ago',  read: true  },
+    { id: 14, type: 'driver',   icon: '👷', title: 'Marie Dupont on leave',               body: 'Marie Dupont has taken 2 days off. Any contracts assigned to her have been placed on hold automatically.',           time: '4 days ago',  read: true  },
+    { id: 15, type: 'warning',  icon: '⚠️', title: 'Attachment maintenance due',          body: 'The 4-Bottom Plow (contract C-001) is due for scheduled maintenance. Skipping may reduce work quality.',             time: '5 days ago',  read: true  },
+] %}
+
+{% set per_page    = 5 %}
+{% set total       = all_notifications|length %}
+{% set total_pages = (total / per_page)|round(0, 'ceil') %}
+{% set page        = current_page > total_pages ? total_pages : current_page %}
+{% set offset      = (page - 1) * per_page %}
+{% set notifications = all_notifications|slice(offset, per_page) %}
+{% set unread_total  = all_notifications|filter(n => n.read == false)|length %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+            <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]" aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5 rounded-lg px-3 py-2 font-bold text-sm" style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-base leading-none">💎</span><span>850</span>
+                </div>
+                <div class="flex items-center gap-2 rounded-lg px-4 py-2 font-bold text-lg" style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>124,500</span>
+                </div>
+                {# Notification bell — active page #}
+                <div class="relative flex items-center justify-center h-9 w-9 rounded-lg" style="background:hsl(var(--cream)/0.15);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream));"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    {% if unread_total > 0 %}
+                    <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black" style="background:hsl(var(--destructive));color:#fff;">{{ unread_total }}</span>
+                    {% endif %}
+                </div>
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle" class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0" style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">FM</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">Farmer</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg shadow-lg z-50 py-1 overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </button>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--foreground));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </button>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]" style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Main ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# Page header #}
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black" style="color:hsl(var(--green-deep));font-family:'Playfair Display',serif;">Notifications</h1>
+                <p class="mt-1 text-sm" style="color:hsl(var(--muted-foreground));">
+                    {{ total }} total —
+                    <strong id="unread-count" style="color:hsl(var(--destructive));">{{ unread_total }} unread</strong>
+                </p>
+            </div>
+            <a href="{{ path('dashboard') }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.08)]"
+               style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to Dashboard
+            </a>
+        </div>
+
+        {# Mark all as read #}
+        <div class="flex justify-end">
+            <button id="mark-all-read-btn"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]"
+                    style="border:1px solid hsl(var(--green-mid));color:hsl(var(--green-mid));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Mark all as Read
+            </button>
+        </div>
+
+        {# Notification list #}
+        <div class="flex flex-col gap-3" id="notif-list">
+            {% for n in notifications %}
+            <div class="notif-item rounded-2xl border flex items-start gap-4 px-5 py-4 transition-shadow hover:shadow-md cursor-pointer"
+                 data-type="{{ n.type }}"
+                 data-read="{{ n.read ? 'true' : 'false' }}"
+                 style="background:hsl(var(--card));border-color:hsl(var(--border));{{ not n.read ? 'border-left:3px solid hsl(var(--green-mid));' : '' }}">
+
+                {# Icon bubble #}
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl"
+                     style="background:hsl(var(--muted));">{{ n.icon }}</div>
+
+                {# Content #}
+                <div class="flex flex-col gap-1 flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-sm" style="color:hsl(var(--foreground));">{{ n.title }}</span>
+                        {% if not n.read %}
+                        <span class="notif-new-badge inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
+                              style="background:hsl(var(--green-mid) / 0.12);color:hsl(var(--green-mid));">
+                            <span class="h-1.5 w-1.5 rounded-full" style="background:hsl(var(--green-mid));"></span>
+                            New
+                        </span>
+                        {% endif %}
+                        <span class="ml-auto text-[11px] font-medium shrink-0" style="color:hsl(var(--muted-foreground));">{{ n.time }}</span>
+                    </div>
+                    <p class="text-sm leading-relaxed" style="color:hsl(var(--muted-foreground));">{{ n.body }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# No notifications at all #}
+        {% if notifications|length == 0 %}
+        <div class="text-center py-16 space-y-2">
+            <p class="text-4xl">🔔</p>
+            <p class="text-lg font-bold" style="color:hsl(var(--foreground));">No notifications</p>
+            <p class="text-sm" style="color:hsl(var(--muted-foreground));">You are all caught up!</p>
+        </div>
+        {% endif %}
+
+        {# ── Pagination ── #}
+        {% if total_pages > 1 %}
+        <nav class="flex items-center justify-center gap-2 pt-4" aria-label="Pagination">
+            {% if page > 1 %}
+            <a href="{{ path('notifications') }}?page={{ page - 1 }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed" style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </span>
+            {% endif %}
+
+            {% for p in 1..total_pages %}
+                {% if p == page %}
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-black" style="background:hsl(var(--green-mid));color:hsl(var(--cream));">{{ p }}</span>
+                {% else %}
+                <a href="{{ path('notifications') }}?page={{ p }}" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <a href="{{ path('notifications') }}?page={{ page + 1 }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors hover:bg-[hsl(var(--green-mid)/0.1)]" style="border:1px solid hsl(var(--border));color:hsl(var(--foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold opacity-40 cursor-not-allowed" style="border:1px solid hsl(var(--border));color:hsl(var(--muted-foreground));">
+                Next
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </main>
+</div>
+
+<script>
+(function () {
+    // Mark all as read
+    document.getElementById('mark-all-read-btn').addEventListener('click', function () {
+        document.querySelectorAll('.notif-item').forEach(function (item) {
+            item.dataset.read = 'true';
+            item.style.borderLeft = '';
+            var badge = item.querySelector('.notif-new-badge');
+            if (badge) badge.remove();
+        });
+        var unreadEl = document.getElementById('unread-count');
+        if (unreadEl) unreadEl.textContent = '0 unread';
+    });
+
+    // Mobile nav
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+})();
+</script>
+
+{% endblock %}
+

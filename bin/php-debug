@@ -1,0 +1,2 @@
+#!/bin/sh
+PHP_IDE_CONFIG="serverName=~.*" php -dxdebug.start_with_request=yes "$@"

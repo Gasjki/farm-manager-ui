@@ -1,0 +1,262 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Farm Manager — Grow Your Dream Farm{% endblock %}
+
+{% block body %}
+<main class="overflow-x-hidden">
+
+    {# ─── NavBar ─── #}
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <span class="text-2xl">🌾</span>
+                <span class="text-xl font-black tracking-tight" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-sm font-semibold tracking-wide opacity-80 hover:opacity-100 transition-opacity" style="color:hsl(var(--cream));">Features</a>
+                <a href="#seasons"  class="text-sm font-semibold tracking-wide opacity-80 hover:opacity-100 transition-opacity" style="color:hsl(var(--cream));">Seasons</a>
+                <a href="#reviews"  class="text-sm font-semibold tracking-wide opacity-80 hover:opacity-100 transition-opacity" style="color:hsl(var(--cream));">Reviews</a>
+                <a href="{{ path('blog') }}" class="text-sm font-semibold tracking-wide opacity-80 hover:opacity-100 transition-opacity" style="color:hsl(var(--cream));">Roadmap</a>
+                <a href="#" class="btn-gold inline-flex items-center justify-center px-5 py-2 rounded-full text-sm font-bold tracking-wide">Play Free</a>
+            </nav>
+
+            <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg" aria-label="Toggle menu" style="color:hsl(var(--cream));">
+                <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden hidden flex-col gap-4 px-5 pb-6 pt-2" style="background:hsl(var(--green-deep) / 0.97);">
+            <a href="#features" class="text-base font-semibold py-2 border-b" style="color:hsl(var(--cream));border-color:hsl(var(--cream) / 0.1);">Features</a>
+            <a href="#seasons"  class="text-base font-semibold py-2 border-b" style="color:hsl(var(--cream));border-color:hsl(var(--cream) / 0.1);">Seasons</a>
+            <a href="#reviews"  class="text-base font-semibold py-2 border-b" style="color:hsl(var(--cream));border-color:hsl(var(--cream) / 0.1);">Reviews</a>
+            <a href="{{ path('blog') }}" class="text-base font-semibold py-2 border-b" style="color:hsl(var(--cream));border-color:hsl(var(--cream) / 0.1);">Roadmap</a>
+            <a href="#" class="btn-gold mt-2 w-full text-center inline-flex items-center justify-center px-5 py-2 rounded-full text-sm font-bold tracking-wide">Play Free</a>
+        </div>
+    </header>
+
+    {# ─── Hero ─── #}
+    <section class="relative min-h-screen flex flex-col justify-center items-center overflow-hidden">
+        <img src="{{ asset('images/hero-farm.jpg') }}" alt="Lush farm landscape"
+             class="absolute inset-0 w-full h-full object-cover" loading="eager"/>
+        <div class="absolute inset-0" style="background:var(--gradient-hero);"></div>
+
+        <div class="relative z-10 text-center px-5 max-w-3xl mx-auto">
+            <span class="inline-block mb-5 px-4 py-1.5 rounded-full text-sm font-semibold tracking-widest uppercase border"
+                  style="background:hsl(var(--gold) / 0.18);border-color:hsl(var(--gold));color:hsl(var(--gold-light));">
+                🌾 Now in Early Access
+            </span>
+            <h1 class="text-5xl sm:text-6xl md:text-7xl font-black leading-tight mb-6 text-balance" style="color:hsl(var(--cream));">
+                Grow Your&nbsp;Dream&nbsp;Farm
+            </h1>
+            <p class="text-lg sm:text-xl md:text-2xl mb-10 leading-relaxed font-light" style="color:hsl(var(--cream) / 0.85);">
+                Plant crops, raise animals, trade at market, and build the farm empire you've always dreamed of — season by season.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#" class="btn-gold inline-flex items-center justify-center px-8 py-4 rounded-full text-lg font-bold">🌱 Start Farming Free</a>
+                <a href="#" class="inline-flex items-center justify-center px-8 py-4 rounded-full text-lg font-bold border-2 transition-all"
+                   style="border-color:hsl(var(--cream) / 0.5);color:hsl(var(--cream));background:hsl(var(--cream) / 0.08);">Watch Gameplay ▶</a>
+            </div>
+        </div>
+
+        <a href="#features" aria-label="Scroll to features"
+           class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-bounce"
+           style="color:hsl(var(--cream) / 0.7);">
+            <span class="text-xs tracking-widest uppercase font-semibold">Explore</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </a>
+    </section>
+
+    {# ─── Stats ─── #}
+    <section class="py-16 px-5" style="background:hsl(var(--green-deep));">
+        <div class="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            {% for stat in [
+                { value: '60+',  label: 'Unique Crops' },
+                { value: '4',    label: 'Seasons' },
+                { value: '200+', label: 'Upgrades' },
+                { value: '∞',    label: 'Strategies' }
+            ] %}
+            <div class="flex flex-col items-center gap-1">
+                <span class="text-4xl sm:text-5xl font-black" style="color:hsl(var(--gold));">{{ stat.value }}</span>
+                <span class="text-sm font-semibold tracking-wide uppercase" style="color:hsl(var(--cream) / 0.7);">{{ stat.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ─── Features ─── #}
+    <section id="features" class="py-20 px-5" style="background:var(--gradient-section);">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-sm font-bold tracking-widest uppercase mb-3 block" style="color:hsl(var(--green-light));">What awaits you</span>
+                <h2 class="text-4xl sm:text-5xl font-black mb-4" style="color:hsl(var(--brown-dark));">Everything a Farmer Needs</h2>
+                <p class="text-base sm:text-lg max-w-xl mx-auto" style="color:hsl(var(--muted-foreground));">
+                    A deep, satisfying farm management experience packed with features to keep you hooked season after season.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for feature in [
+                    { emoji: '🌱', title: 'Plant & Harvest',    desc: 'Over 60 crops spanning all four seasons. Master soil fertility, irrigation, and timing to maximize yields.' },
+                    { emoji: '🚜', title: 'Manage Equipment',   desc: 'Upgrade your fleet of tractors, harvesters, and tools. Automate tasks as your farm grows.' },
+                    { emoji: '🌤️', title: 'Dynamic Weather',    desc: 'Adapt your strategy to rain, drought, frost, and sunshine. Every season brings new challenges.' },
+                    { emoji: '🧺', title: 'Market & Trade',     desc: 'Buy low, sell high. Monitor market prices, strike deals with merchants, and export goods.' },
+                    { emoji: '👨‍🌾', title: 'Hire Workers',      desc: 'Recruit farmhands, assign tasks, and keep morale high for a productive and happy workforce.' },
+                    { emoji: '📊', title: 'Farm Analytics',     desc: 'Track profits, losses, yield efficiency, and growth trends with detailed seasonal reports.' }
+                ] %}
+                <div class="group rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+                     style="background:var(--gradient-card);box-shadow:var(--shadow-card);border:1px solid hsl(var(--border));">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4 transition-transform group-hover:scale-110"
+                         style="background:hsl(var(--accent) / 0.15);">{{ feature.emoji }}</div>
+                    <h3 class="text-xl font-bold mb-2" style="color:hsl(var(--brown-dark));">{{ feature.title }}</h3>
+                    <p class="text-sm leading-relaxed" style="color:hsl(var(--muted-foreground));">{{ feature.desc }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ─── Seasons ─── #}
+    <section id="seasons" class="py-20 px-5" style="background:hsl(var(--brown-dark));">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-sm font-bold tracking-widest uppercase mb-3 block" style="color:hsl(var(--gold));">The cycle of the land</span>
+                <h2 class="text-4xl sm:text-5xl font-black mb-4" style="color:hsl(var(--cream));">Four Seasons, Endless Strategy</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {% for season in [
+                    { name: 'Spring', emoji: '🌸', bg: 'hsl(130 50% 35%)', description: 'Plant seeds, fertilize soil, and prepare your farm for the growing season.', crops: ['Wheat','Lettuce','Peas','Radish'] },
+                    { name: 'Summer', emoji: '☀️', bg: 'hsl(38 88% 44%)',   description: 'Intensive harvesting, irrigation management, and market trading at peak prices.', crops: ['Corn','Tomatoes','Sunflowers','Melon'] },
+                    { name: 'Autumn', emoji: '🍂', bg: 'hsl(25 70% 38%)',   description: 'Reap your rewards, preserve harvests, and stockpile for the cold months ahead.', crops: ['Pumpkin','Apples','Grapes','Beets'] },
+                    { name: 'Winter', emoji: '❄️', bg: 'hsl(210 30% 35%)', description: "Plan next year's strategy, upgrade facilities, and keep livestock warm.", crops: ['Mushrooms','Truffles','Herbs','Storage'] }
+                ] %}
+                <div class="rounded-2xl overflow-hidden flex flex-col" style="box-shadow:var(--shadow-card);">
+                    <div class="flex items-center gap-3 px-5 py-4" style="background:{{ season.bg }};">
+                        <span class="text-3xl animate-sway inline-block">{{ season.emoji }}</span>
+                        <h3 class="text-xl font-black" style="color:hsl(var(--cream));">{{ season.name }}</h3>
+                    </div>
+                    <div class="flex-1 p-5 flex flex-col gap-3" style="background:hsl(var(--brown-mid) / 0.6);backdrop-filter:blur(4px);">
+                        <p class="text-sm leading-relaxed" style="color:hsl(var(--cream) / 0.8);">{{ season.description }}</p>
+                        <div class="flex flex-wrap gap-2 mt-auto pt-2">
+                            {% for crop in season.crops %}
+                            <span class="text-xs px-2 py-0.5 rounded-full font-semibold"
+                                  style="background:hsl(var(--gold) / 0.2);color:hsl(var(--gold-light));border:1px solid hsl(var(--gold) / 0.35);">{{ crop }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ─── Testimonials ─── #}
+    <section id="reviews" class="py-20 px-5" style="background:var(--gradient-section);">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-sm font-bold tracking-widest uppercase mb-3 block" style="color:hsl(var(--green-light));">Player Reviews</span>
+                <h2 class="text-4xl sm:text-5xl font-black" style="color:hsl(var(--brown-dark));">Farmers Love It</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {% for t in [
+                    { name: 'Sara M.', role: 'Casual Gamer',        avatar: '👩‍🌾', text: "I can't stop playing! Managing the crops through seasons is super satisfying. Best farm game I've tried in years." },
+                    { name: 'Tom H.', role: 'Strategy Enthusiast',  avatar: '🧑‍💼', text: 'The market system and worker management add so much depth. This is not your average casual farm sim.' },
+                    { name: 'Lei W.', role: 'Speedrunner',           avatar: '🏃',   text: "Optimizing your harvest cycles is incredibly fun. There's always a new efficiency trick to discover each season." }
+                ] %}
+                <div class="rounded-2xl p-6 flex flex-col gap-4"
+                     style="background:var(--gradient-card);box-shadow:var(--shadow-card);border:1px solid hsl(var(--border));">
+                    <div class="flex gap-0.5 text-base" style="color:hsl(var(--gold));">★★★★★</div>
+                    <p class="text-sm leading-relaxed flex-1 italic" style="color:hsl(var(--foreground) / 0.8);">"{{ t.text }}"</p>
+                    <div class="flex items-center gap-3 pt-2 border-t" style="border-color:hsl(var(--border));">
+                        <span class="text-2xl">{{ t.avatar }}</span>
+                        <div>
+                            <p class="font-bold text-sm" style="color:hsl(var(--brown-dark));">{{ t.name }}</p>
+                            <p class="text-xs" style="color:hsl(var(--muted-foreground));">{{ t.role }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ─── CTA ─── #}
+    <section class="py-24 px-5 text-center relative overflow-hidden" style="background:var(--gradient-cta);">
+        <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full opacity-10" style="background:hsl(var(--gold));"></div>
+        <div class="absolute -bottom-24 -right-12 w-96 h-96 rounded-full opacity-10" style="background:hsl(var(--green-light));"></div>
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <div class="text-5xl mb-6 animate-float inline-block">🌾</div>
+            <h2 class="text-4xl sm:text-5xl font-black mb-5 text-balance" style="color:hsl(var(--cream));">
+                Your Farm Adventure Starts Today
+            </h2>
+            <p class="text-lg mb-10 leading-relaxed" style="color:hsl(var(--cream) / 0.8);">
+                Join thousands of farmers already building their dream farm. Free to start. No credit card required.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#" class="btn-gold inline-flex items-center justify-center px-8 py-4 rounded-full text-lg font-bold">🌱 Play for Free</a>
+                <a href="{{ path('blog') }}" class="inline-flex items-center justify-center px-8 py-4 rounded-full text-lg font-bold border-2 transition-all"
+                   style="border-color:hsl(var(--cream) / 0.5);color:hsl(var(--cream));background:hsl(var(--cream) / 0.08);">View Roadmap</a>
+            </div>
+            <p class="mt-6 text-sm" style="color:hsl(var(--cream) / 0.5);">Available on Web · iOS · Android</p>
+        </div>
+    </section>
+
+    {# ─── Footer ─── #}
+    <footer class="py-10 px-5" style="background:hsl(var(--brown-dark));">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🌾</span>
+                <span class="font-black text-lg" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </div>
+            <p class="text-sm" style="color:hsl(var(--cream) / 0.45);">
+                &copy; {{ "now"|date("Y") }} Farm Manager. All rights reserved.
+            </p>
+            <div class="flex gap-5">
+                {% for label in ['Privacy', 'Terms', 'Contact'] %}
+                <a href="#" class="text-sm opacity-50 hover:opacity-100 transition-opacity" style="color:hsl(var(--cream));">{{ label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </footer>
+
+</main>
+
+<script>
+(function () {
+    var navbar  = document.getElementById('navbar');
+    var toggle  = document.getElementById('mobile-menu-toggle');
+    var menu    = document.getElementById('mobile-menu');
+    var iconOpen  = document.getElementById('menu-icon-open');
+    var iconClose = document.getElementById('menu-icon-close');
+
+    window.addEventListener('scroll', function () {
+        if (window.scrollY > 40) {
+            navbar.style.background      = 'hsl(var(--green-deep) / 0.95)';
+            navbar.style.backdropFilter  = 'blur(12px)';
+            navbar.style.boxShadow       = '0 2px 20px hsl(0 0% 0% / 0.2)';
+        } else {
+            navbar.style.background      = 'transparent';
+            navbar.style.backdropFilter  = 'none';
+            navbar.style.boxShadow       = 'none';
+        }
+    });
+
+    toggle.addEventListener('click', function () {
+        var isOpen = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', isOpen);
+        menu.classList.toggle('flex', !isOpen);
+        iconOpen.classList.toggle('hidden', !isOpen);
+        iconClose.classList.toggle('hidden', isOpen);
+    });
+
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            menu.classList.add('hidden');
+            menu.classList.remove('flex');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,630 @@
+{% extends 'base.html.twig' %}
+
+{# ═══════════════════════════════════════════════════
+   HARDCODED USER — GreenAcresFarmer / George Tudoran
+   ═══════════════════════════════════════════════════ #}
+{% set profile = {
+    display_name:        'GreenAcresFarmer',
+    username:            'greenacresfarmer',
+    full_name:           'George Tudoran',
+    joined:              'March 9, 2024',
+    avatar:              null,
+    initials:            'GT',
+    level:               12,
+    current_xp:          8450,
+    xp_to_next:          10000,
+    partnership:         'Golden Fields Co.',
+    rank:                '#42',
+    money:               124500,
+    gems:                850,
+    bio:                 'Passionate farmer from the highlands. Running a mixed fleet of tractors and harvesters, with ambitions to own the entire valley. Two years of grinding, 34 contracts completed and counting.',
+    active_contracts:    7,
+    completed_contracts: 34,
+    total_harvest_t:     '3,840',
+} %}
+
+{% block title %}{{ profile.display_name }} — Farm Manager{% endblock %}
+
+{% block body %}
+
+{% set nav_items = [
+    { label: 'Dashboard', href: path('dashboard'), children: [] },
+    { label: 'My Farm', href: '#', children: [
+        { label: 'Inventory',   href: '#' },
+        { label: 'Contracts',   href: path('contracts') },
+        { label: 'Drivers',     href: path('drivers') },
+        { label: 'Silos',       href: path('silos') },
+        { label: 'Fields',      href: path('fields') },
+    ]},
+    { label: 'Showroom', href: path('showroom'), children: [] },
+    { label: 'Markets',  href: path('markets'),  children: [] },
+    { label: 'Community', href: '#', children: [
+        { label: 'Users',         href: '#' },
+        { label: 'Partnerships',  href: '#' },
+        { label: 'Leaderboard',   href: '#' },
+    ]},
+] %}
+
+{# XP bar % #}
+{% set xp_pct = ((profile.current_xp / profile.xp_to_next) * 100)|round %}
+
+{# ── Tools inventory ── #}
+{% set tools = [
+    {
+        category: 'Tractors', icon: '🚜', count: 6, daily_cost: 1200,
+        items: [
+            { name: 'John Deere 8R 410',   condition: 'New',  hp: 410 },
+            { name: 'Fendt 942 Vario',      condition: 'New',  hp: 421 },
+            { name: 'Case IH Magnum 380',   condition: 'New',  hp: 380 },
+            { name: 'Claas Xerion 5000',    condition: 'New',  hp: 503 },
+            { name: 'Valtra T254 Versu',    condition: 'Used', hp: 255 },
+            { name: 'New Holland T7.315',   condition: 'New',  hp: 315 },
+        ]
+    },
+    {
+        category: 'Harvesters', icon: '🌾', count: 2, daily_cost: 680,
+        items: [
+            { name: 'Claas Lexion 8900',    condition: 'New',  hp: null },
+            { name: 'John Deere X9 1100',   condition: 'New',  hp: null },
+        ]
+    },
+    {
+        category: 'Attachments', icon: '⚙️', count: 5, daily_cost: 320,
+        items: [
+            { name: 'Horsch Joker 12 RT',   condition: 'New',  hp: null },
+            { name: 'Lemken Diamant 16',    condition: 'New',  hp: null },
+            { name: 'Amazone Cayena 6001-C',condition: 'Used', hp: null },
+            { name: 'Kuhn FC 3525 F',       condition: 'New',  hp: null },
+            { name: 'Krone BigBaler 1290',  condition: 'New',  hp: null },
+        ]
+    },
+    {
+        category: 'Trailers', icon: '🚛', count: 3, daily_cost: 180,
+        items: [
+            { name: 'Krampe Bandit 980',    condition: 'New',  hp: null },
+            { name: 'Joskin Drakkar 8600',  condition: 'New',  hp: null },
+            { name: 'Annaburger HTS 22.06', condition: 'New',  hp: null },
+        ]
+    },
+] %}
+
+{# ── Drivers ── #}
+{% set drivers = [
+    { name: 'Erik Svensson', initials: 'ES', level: 5, xp: 12400, daily_salary: 380, gender: 'M', status: 'active' },
+    { name: 'Marie Dupont',  initials: 'MD', level: 5, xp: 10850, daily_salary: 340, gender: 'F', status: 'active' },
+    { name: 'Jakub Nowak',   initials: 'JN', level: 4, xp:  8200, daily_salary: 295, gender: 'M', status: 'active' },
+    { name: 'Anna Müller',   initials: 'AM', level: 4, xp:  6750, daily_salary: 260, gender: 'F', status: 'idle'   },
+    { name: 'Lars Hansen',   initials: 'LH', level: 3, xp:  4100, daily_salary: 195, gender: 'M', status: 'idle'   },
+] %}
+
+{# ── Fields ── #}
+{% set fields = [
+    { name: 'Sunrise Meadow',  ha: 18.4, soil: 'Loam',       crops: 'Wheat, Barley'      },
+    { name: 'North Ridge',     ha: 24.1, soil: 'Clay Loam',  crops: 'Barley, Canola'     },
+    { name: 'Old Oak Pasture', ha:  9.2, soil: 'Loam',       crops: 'Grass, Clover'      },
+    { name: 'Blacksoil Basin', ha: 42.0, soil: 'Black Soil', crops: 'Wheat, Corn, Soy'   },
+    { name: 'River Bend East', ha: 14.8, soil: 'Silt',       crops: 'Corn, Soy'          },
+    { name: 'Golden Plains',   ha: 55.0, soil: 'Clay',       crops: 'Wheat, Corn, Barley'},
+] %}
+
+{# ── Silos ── #}
+{% set silos = [
+    { name: 'Silo A', level: 3, label: 'Large',    capacity: 2500, stored: 1230 },
+    { name: 'Silo B', level: 2, label: 'Standard', capacity: 1200, stored:  950 },
+    { name: 'Silo C', level: 1, label: 'Basic',    capacity:  500, stored:    0 },
+] %}
+
+{# ── Recent achievements ── #}
+{% set recent_achievements = [
+    { icon: '🌟', title: 'Seasoned Grower',    rarity: 'rare',   xp: 1500, unlocked_at: 'Sep 28, 2024' },
+    { icon: '🌍', title: 'Estate Builder',     rarity: 'rare',   xp: 1000, unlocked_at: 'Aug 14, 2024' },
+    { icon: '🤝', title: 'Better Together',    rarity: 'rare',   xp:  500, unlocked_at: 'Apr 22, 2024' },
+    { icon: '🚜', title: 'Iron Horse',         rarity: 'common', xp:  150, unlocked_at: 'Mar 20, 2024' },
+    { icon: '🌱', title: 'First Furrow',       rarity: 'common', xp:  100, unlocked_at: 'Mar 9, 2024'  },
+] %}
+
+{# ── Totals ── #}
+{% set total_tools         = 0 %}{% for t in tools %}{% set total_tools = total_tools + t.count %}{% endfor %}
+{% set total_daily_tools   = 0 %}{% for t in tools %}{% set total_daily_tools = total_daily_tools + t.daily_cost %}{% endfor %}
+{% set total_daily_drivers = 0 %}{% for d in drivers %}{% set total_daily_drivers = total_daily_drivers + d.daily_salary %}{% endfor %}
+{% set total_daily         = total_daily_tools + total_daily_drivers %}
+{% set total_fields_ha     = 0 %}{% for f in fields %}{% set total_fields_ha = total_fields_ha + f.ha %}{% endfor %}
+{% set total_silo_stored   = 0 %}{% for s in silos %}{% set total_silo_stored = total_silo_stored + s.stored %}{% endfor %}
+{% set total_silo_cap      = 0 %}{% for s in silos %}{% set total_silo_cap = total_silo_cap + s.capacity %}{% endfor %}
+
+{% set rarity_styles = {
+    common:    { badge_bg: 'hsl(var(--muted))',        badge_color: 'hsl(var(--muted-foreground))' },
+    rare:      { badge_bg: 'hsl(210 80% 55% / 0.15)', badge_color: 'hsl(210 80% 65%)'             },
+    epic:      { badge_bg: 'hsl(270 70% 60% / 0.15)', badge_color: 'hsl(270 70% 72%)'             },
+    legendary: { badge_bg: 'hsl(var(--gold) / 0.18)', badge_color: 'hsl(var(--gold))'             },
+} %}
+
+<div class="min-h-screen" style="background:hsl(var(--background));font-family:'Lato',sans-serif;">
+
+    {# ── Top bar ── #}
+    <header class="border-b border-border sticky top-0 z-30" style="background:hsl(var(--green-deep));">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+
+            <a href="{{ path('homepage') }}" class="flex items-center gap-2 shrink-0">
+                <span class="text-xl font-black">🌾</span>
+                <span class="text-lg font-bold hidden sm:inline"
+                      style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">Farm Manager</span>
+            </a>
+
+            <nav id="main-nav" class="hidden lg:flex items-center gap-1 flex-1 justify-center">
+                {% for item in nav_items %}
+                    {% if item.children|length %}
+                    <div class="relative" data-dropdown>
+                        <button data-dropdown-toggle
+                                class="flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                                style="color:hsl(var(--cream) / 0.85);">
+                            {{ item.label }}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div data-dropdown-menu
+                             class="hidden absolute left-0 mt-1 w-44 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                             style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                            {% for child in item.children %}
+                            <a href="{{ child.href }}" class="block px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                               style="color:hsl(var(--foreground));">{{ child.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ item.href }}"
+                       class="px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                       style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(220 70% 55% / 0.15);color:hsl(220 70% 70%);border:1px solid hsl(220 70% 55% / 0.3);">
+                    <span class="text-sm leading-none">💎</span><span>{{ profile.gems }}</span>
+                </div>
+                <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-xs sm:text-sm sm:px-3 sm:py-2"
+                     style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));border:1px solid hsl(var(--gold) / 0.3);">
+                    <svg width="14" height="14" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>{{ profile.money|number_format(0,'.', ',') }}</span>
+                </div>
+
+                <a href="{{ path('notifications') }}"
+                   class="relative flex items-center justify-center h-9 w-9 rounded-lg transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black"
+                          style="background:hsl(var(--destructive));color:#fff;">2</span>
+                </a>
+
+                <div class="relative" id="user-menu-wrapper">
+                    <button id="user-menu-toggle"
+                            class="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[hsl(var(--cream)/0.1)]">
+                        <div class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-sm font-bold shrink-0"
+                             style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));">{{ profile.initials }}</div>
+                        <span class="text-sm font-semibold hidden sm:inline" style="color:hsl(var(--cream));">{{ profile.display_name }}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--cream) / 0.7);"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="user-menu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-lg shadow-lg z-50 py-1 overflow-hidden"
+                         style="background:hsl(var(--card));border:1px solid hsl(var(--border));">
+                        <a href="{{ path('account') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;background:hsl(var(--green-mid)/0.06);">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Account
+                        </a>
+                        <a href="{{ path('achievements') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--gold));"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>Achievements</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full" style="background:hsl(var(--gold)/0.15);color:hsl(var(--gold));">8/15</span>
+                        </a>
+                        <a href="{{ path('settings') }}"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                           style="color:hsl(var(--foreground));text-decoration:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--muted-foreground));"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Settings
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <a href="#"
+                           class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold transition-all hover:brightness-110 group"
+                           style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.12),hsl(270 70% 60% / 0.12));color:hsl(220 70% 70%);text-decoration:none;">
+                            <span class="flex items-center justify-center h-6 w-6 rounded-full text-base shrink-0 transition-transform group-hover:scale-110"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55% / 0.25),hsl(270 70% 60% / 0.25));">💎</span>
+                            <span>Buy Gems</span>
+                            <span class="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                  style="background:linear-gradient(135deg,hsl(220 70% 55%),hsl(270 70% 60%));color:#fff;">SHOP</span>
+                        </a>
+                        <div class="my-1" style="border-top:1px solid hsl(var(--border));"></div>
+                        <button class="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted" style="color:hsl(var(--destructive));">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                <button id="mobile-nav-toggle" class="lg:hidden p-2 rounded-md transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                        aria-label="Toggle navigation" style="color:hsl(var(--cream));">
+                    <svg id="mobile-nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    <svg id="mobile-nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {# ── Mobile nav ── #}
+    <div id="mobile-nav" class="lg:hidden hidden border-b border-border" style="background:hsl(var(--green-deep));">
+        <nav class="max-w-7xl mx-auto px-5 py-3 flex flex-col gap-1">
+            {% for item in nav_items %}
+                {% if item.children|length %}
+                <div data-mobile-dropdown>
+                    <button data-mobile-dropdown-toggle
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                            style="color:hsl(var(--cream) / 0.85);">
+                        {{ item.label }}
+                        <svg data-mobile-chevron width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div data-mobile-dropdown-menu class="hidden pl-4 flex flex-col gap-0.5 pb-1">
+                        {% for child in item.children %}
+                        <a href="{{ child.href }}" class="block px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                           style="color:hsl(var(--cream) / 0.7);">{{ child.label }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ item.href }}" class="px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--cream)/0.1)]"
+                   style="color:hsl(var(--cream) / 0.85);">{{ item.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# ── Hero / Profile banner ── #}
+    <div class="w-full" style="background:linear-gradient(135deg,hsl(var(--green-deep)) 0%,hsl(var(--green-mid)) 100%);">
+        <div class="max-w-7xl mx-auto px-5 py-10">
+            <div class="flex flex-col sm:flex-row items-center sm:items-end gap-6">
+
+                {# Avatar #}
+                <div class="relative shrink-0">
+                    <div class="h-24 w-24 rounded-2xl border-4 flex items-center justify-center text-3xl font-black shadow-lg"
+                         style="border-color:hsl(var(--cream) / 0.3);background:hsl(var(--green-deep));color:hsl(var(--cream));">
+                        {{ profile.initials }}
+                    </div>
+                    {# Level badge #}
+                    <span class="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full text-xs font-black shadow"
+                          style="background:hsl(var(--gold));color:hsl(var(--brown-dark));">{{ profile.level }}</span>
+                </div>
+
+                {# Name + meta #}
+                <div class="flex flex-col gap-1 text-center sm:text-left flex-1 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-black" style="color:hsl(var(--cream));font-family:'Playfair Display',serif;">
+                        {{ profile.display_name }}
+                    </h1>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-sm" style="color:hsl(var(--cream) / 0.75);">
+                        <span class="flex items-center gap-1">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            Joined {{ profile.joined }}
+                        </span>
+                        {% if profile.partnership %}
+                        <span class="flex items-center gap-1">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            {{ profile.partnership }}
+                        </span>
+                        {% endif %}
+                        <span class="flex items-center gap-1">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                            Rank {{ profile.rank }} globally
+                        </span>
+                    </div>
+                </div>
+
+                {# Level + XP bar #}
+                <div class="flex flex-col gap-2 sm:min-w-[240px] w-full sm:w-auto">
+                    <div class="flex items-center justify-between text-sm font-bold" style="color:hsl(var(--cream));">
+                        <span>Level {{ profile.level }}</span>
+                        <span style="color:hsl(var(--gold));">{{ profile.current_xp|number_format(0,'.', ',') }} / {{ profile.xp_to_next|number_format(0,'.', ',') }} XP</span>
+                    </div>
+                    <div class="h-3 rounded-full overflow-hidden" style="background:hsl(var(--cream) / 0.15);">
+                        <div class="h-full rounded-full"
+                             style="width:{{ xp_pct }}%;background:linear-gradient(90deg,hsl(var(--gold)),hsl(38 92% 65%));"></div>
+                    </div>
+                    <div class="text-xs" style="color:hsl(var(--cream) / 0.6);">
+                        {{ (profile.xp_to_next - profile.current_xp)|number_format(0,'.', ',') }} XP to Level {{ profile.level + 1 }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {# ── Main content ── #}
+    <main class="max-w-7xl mx-auto px-5 py-8 space-y-8">
+
+        {# ── Quick stats row ── #}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {% for stat in [
+                { label: 'Tools Owned',        value: total_tools,                         icon: '🚜', color: 'var(--green-mid)' },
+                { label: 'Drivers',            value: drivers|length,                      icon: '👷', color: '210 80% 60%'      },
+                { label: 'Fields',             value: fields|length ~ ' (' ~ total_fields_ha ~ ' ha)', icon: '🌍', color: 'var(--gold)' },
+                { label: 'Daily Maintenance',  value: '$' ~ total_daily|number_format(0,'.', ','), icon: '💸', color: 'var(--destructive)' },
+            ] %}
+            <div class="rounded-2xl p-5 flex flex-col gap-2"
+                 style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">{{ stat.label }}</span>
+                    <span class="text-xl">{{ stat.icon }}</span>
+                </div>
+                <p class="text-xl font-black leading-tight" style="color:hsl(var(--foreground));">{{ stat.value }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# ── Two-column layout: left = tools + drivers, right = fields + achievements ── #}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            {# LEFT column (spans 2) #}
+            <div class="lg:col-span-2 flex flex-col gap-8">
+
+                {# ── Tools inventory ── #}
+                <div class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Tools & Equipment</h2>
+                        <span class="text-sm font-bold px-3 py-1 rounded-full"
+                              style="background:hsl(var(--green-mid)/0.12);color:hsl(var(--green-mid));">{{ total_tools }} items</span>
+                    </div>
+
+                    <div class="divide-y" style="border-color:hsl(var(--border));">
+                        {% for tool in tools %}
+                        <div class="px-6 py-4">
+                            {# Category header #}
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">{{ tool.icon }}</span>
+                                    <span class="font-black text-sm" style="color:hsl(var(--foreground));">{{ tool.category }}</span>
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded-full"
+                                          style="background:hsl(var(--muted));color:hsl(var(--muted-foreground));">{{ tool.count }}</span>
+                                </div>
+                                <div class="flex items-center gap-1 text-xs font-bold" style="color:hsl(var(--gold));">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    ${{ tool.daily_cost|number_format(0,'.', ',') }}/day
+                                </div>
+                            </div>
+                            {# Item list #}
+                            <div class="flex flex-col gap-1">
+                                {% for item in tool.items %}
+                                <div class="flex items-center gap-2 text-sm py-1 px-3 rounded-lg"
+                                     style="background:hsl(var(--muted));color:hsl(var(--foreground));">
+                                    <span class="text-base shrink-0">{{ tool.icon }}</span>
+                                    <span class="font-medium truncate">{{ item.name }}</span>
+                                    {# Condition badge #}
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                          style="background:hsl(var(--gold) / 0.15);color:hsl(var(--gold));">
+                                        {{ item.condition }}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {# Total tool maintenance footer #}
+                    <div class="flex items-center justify-between px-6 py-3" style="border-top:1px solid hsl(var(--border));background:hsl(var(--muted));">
+                        <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Tool maintenance / day</span>
+                        <span class="font-black text-sm" style="color:hsl(var(--gold));">${{ total_daily_tools|number_format(0,'.', ',') }}</span>
+                    </div>
+                </div>
+
+                {# ── Drivers ── #}
+                <div class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Drivers</h2>
+                        <span class="text-sm font-bold px-3 py-1 rounded-full"
+                              style="background:hsl(210 80% 55% / 0.12);color:hsl(210 80% 60%);">{{ drivers|length }} hired</span>
+                    </div>
+
+                    <div class="divide-y" style="border-color:hsl(var(--border));">
+                        {% for driver in drivers %}
+                        <div class="flex items-center gap-4 px-6 py-4">
+                            {# Avatar #}
+                            <div class="h-11 w-11 rounded-full flex items-center justify-center text-sm font-black shrink-0"
+                                 style="background:hsl({{ driver.gender == 'F' ? '330 60% 60%' : '210 60% 55%' }} / 0.15);
+                                        color:hsl({{ driver.gender == 'F' ? '330 60% 60%' : '210 60% 55%' }});
+                                        border:2px solid hsl({{ driver.gender == 'F' ? '330 60% 60%' : '210 60% 55%' }} / 0.3);">
+                                {{ driver.initials }}
+                            </div>
+                            {# Info #}
+                            <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-black text-sm truncate" style="color:hsl(var(--foreground));">{{ driver.name }}</span>
+                                    {# Stars #}
+                                    <span class="flex gap-0.5">
+                                        {% for i in 1..5 %}
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="{{ i <= driver.level ? 'hsl(var(--gold))' : 'none' }}" stroke="hsl(var(--gold))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                        {% endfor %}
+                                    </span>
+                                    {# Status badge #}
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                          style="background:hsl({{ driver.status == 'active' ? 'var(--green-mid)' : 'var(--muted-foreground)' }} / 0.15);
+                                                 color:hsl({{ driver.status == 'active' ? 'var(--green-mid)' : 'var(--muted-foreground)' }});">
+                                        {{ driver.status|capitalize }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs" style="color:hsl(var(--muted-foreground));">
+                                    <span>⚡ {{ driver.xp|number_format(0,'.', ',') }} XP</span>
+                                    <span>Lv. {{ driver.level }}</span>
+                                </div>
+                            </div>
+                            {# Daily salary #}
+                            <div class="text-right shrink-0">
+                                <p class="text-xs font-medium" style="color:hsl(var(--muted-foreground));">Daily</p>
+                                <p class="font-black text-sm" style="color:hsl(var(--gold));">${{ driver.daily_salary }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {# Total salary footer #}
+                    <div class="flex items-center justify-between px-6 py-3" style="border-top:1px solid hsl(var(--border));background:hsl(var(--muted));">
+                        <span class="text-xs font-bold uppercase tracking-widest" style="color:hsl(var(--muted-foreground));">Total driver salaries / day</span>
+                        <span class="font-black text-sm" style="color:hsl(var(--gold));">${{ total_daily_drivers|number_format(0,'.', ',') }}</span>
+                    </div>
+                </div>
+
+            </div>{# /left #}
+
+            {# RIGHT column #}
+            <div class="flex flex-col gap-8">
+
+                {# ── Daily maintenance summary ── #}
+                <div class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Daily Costs</h2>
+                    </div>
+                    <div class="px-6 py-5 flex flex-col gap-4">
+                        {% for row in [
+                            { label: 'Tool Maintenance', value: total_daily_tools, icon: '🔧' },
+                            { label: 'Driver Salaries',  value: total_daily_drivers, icon: '👷' },
+                        ] %}
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-sm" style="color:hsl(var(--muted-foreground));">
+                                <span>{{ row.icon }}</span>
+                                <span class="font-medium">{{ row.label }}</span>
+                            </div>
+                            <span class="font-black text-sm" style="color:hsl(var(--foreground));">${{ row.value|number_format(0,'.', ',') }}</span>
+                        </div>
+                        {% endfor %}
+
+                        <div class="pt-3" style="border-top:2px solid hsl(var(--border));">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-black" style="color:hsl(var(--foreground));">Total per day</span>
+                                <span class="text-xl font-black" style="color:hsl(var(--destructive));">${{ total_daily|number_format(0,'.', ',') }}</span>
+                            </div>
+                            <p class="text-xs mt-1" style="color:hsl(var(--muted-foreground));">
+                                ≈ ${{ (total_daily * 30)|number_format(0,'.', ',') }} / month
+                            </p>
+                        </div>
+
+                        {# Visual cost breakdown bar #}
+                        <div class="flex h-2.5 rounded-full overflow-hidden">
+                            <div style="width:{{ ((total_daily_tools / total_daily) * 100)|round }}%;background:hsl(var(--green-mid));"></div>
+                            <div style="width:{{ ((total_daily_drivers / total_daily) * 100)|round }}%;background:hsl(210 80% 60%);"></div>
+                        </div>
+                        <div class="flex items-center gap-4 text-[11px] font-bold" style="color:hsl(var(--muted-foreground));">
+                            <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-full inline-block" style="background:hsl(var(--green-mid));"></span>Tools</span>
+                            <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-full inline-block" style="background:hsl(210 80% 60%);"></span>Drivers</span>
+                        </div>
+                    </div>
+                </div>
+
+                {# ── Fields summary ── #}
+                <div class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Fields</h2>
+                        <span class="text-sm font-bold px-3 py-1 rounded-full"
+                              style="background:hsl(var(--gold)/0.12);color:hsl(var(--gold));">{{ total_fields_ha }} ha total</span>
+                    </div>
+                    <div class="divide-y" style="border-color:hsl(var(--border));">
+                        {% for field in fields %}
+                        <div class="flex items-center justify-between px-6 py-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">🌍</span>
+                                <span class="text-sm font-semibold" style="color:hsl(var(--foreground));">{{ field.name }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs" style="color:hsl(var(--muted-foreground));">
+                                <span class="font-bold">{{ field.ha }} ha</span>
+                                <span class="px-2 py-0.5 rounded-full" style="background:hsl(var(--muted));">{{ field.soil }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {# ── Recent achievements ── #}
+                <div class="rounded-2xl overflow-hidden" style="background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:var(--shadow-card);">
+                    <div class="flex items-center justify-between px-6 py-4" style="border-bottom:1px solid hsl(var(--border));background:hsl(var(--green-deep)/0.04);">
+                        <h2 class="text-lg font-black" style="color:hsl(var(--foreground));font-family:'Playfair Display',serif;">Recent Achievements</h2>
+                        <a href="{{ path('achievements') }}" class="text-xs font-bold hover:underline" style="color:hsl(var(--green-mid));">View all →</a>
+                    </div>
+                    <div class="divide-y" style="border-color:hsl(var(--border));">
+                        {% for ach in recent_achievements %}
+                        {% set rs = rarity_styles[ach.rarity] %}
+                        <div class="flex items-center gap-4 px-6 py-4">
+                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl"
+                                 style="background:{{ rs.badge_bg }};border:1px solid {{ rs.badge_color }};opacity:0.9;">{{ ach.icon }}</div>
+                            <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                                <span class="font-black text-sm truncate" style="color:hsl(var(--foreground));">{{ ach.title }}</span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full"
+                                          style="background:{{ rs.badge_bg }};color:{{ rs.badge_color }};">{{ ach.rarity|capitalize }}</span>
+                                    <span class="text-[11px] font-bold" style="color:hsl(var(--gold));">⚡ +{{ ach.xp|number_format(0,'.', ',') }} XP</span>
+                                </div>
+                            </div>
+                            <span class="text-[11px] shrink-0" style="color:hsl(var(--muted-foreground));">{{ ach.unlocked_at }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>{# /right #}
+
+        </div>{# /two-col #}
+
+    </main>
+</div>
+
+<script>
+(function () {
+    var mobileToggle    = document.getElementById('mobile-nav-toggle');
+    var mobileNav       = document.getElementById('mobile-nav');
+    var mobileIconOpen  = document.getElementById('mobile-nav-icon-open');
+    var mobileIconClose = document.getElementById('mobile-nav-icon-close');
+    mobileToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileIconOpen.classList.toggle('hidden', !isOpen);
+        mobileIconClose.classList.toggle('hidden', isOpen);
+    });
+
+    document.querySelectorAll('[data-mobile-dropdown]').forEach(function (wrapper) {
+        var toggle  = wrapper.querySelector('[data-mobile-dropdown-toggle]');
+        var menu    = wrapper.querySelector('[data-mobile-dropdown-menu]');
+        var chevron = wrapper.querySelector('[data-mobile-chevron]');
+        toggle.addEventListener('click', function () {
+            var isOpen = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', isOpen);
+            chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (wrapper) {
+        var toggle = wrapper.querySelector('[data-dropdown-toggle]');
+        var menu   = wrapper.querySelector('[data-dropdown-menu]');
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) {
+                if (m !== menu) m.classList.add('hidden');
+            });
+            menu.classList.toggle('hidden');
+        });
+    });
+
+    var userToggle = document.getElementById('user-menu-toggle');
+    var userMenu   = document.getElementById('user-menu');
+    userToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function () {
+        userMenu.classList.add('hidden');
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+    });
+})();
+</script>
+
+{% endblock %}
+
